@@ -1,7 +1,3 @@
-// src/data/portfolioData.js
-// Single source of truth for all portfolio content.
-// Update images and links here — no need to touch components.
-
 export const portfolioData = {
   personalInfo: {
     name: "Avinash Singh",
@@ -11,10 +7,56 @@ export const portfolioData = {
     workPreference: "Work from Anywhere",
     contact: {
       email: "mailto:hello@example.com",
-      linkedin: "https://linkedin.com/in/yourprofile",
-      github: "https://github.com/yourusername",
+      emailLabel: "hello@example.com",
+      linkedin: "https://www.linkedin.com/in/imavinashsingh/",
+      github: "https://github.com/iamavinashsingh",
+      twitter: "https://x.com/AvinasTweets",
     },
   },
+
+  // Strictly 4 items in Full-Screen Menu: Projects (/projects), Skills, About Me, Contact
+  navLinks: [
+    {
+      label: "Projects",
+      href: "/projects",
+      marqueeText: "All Projects",
+      secondaryText: "Full Stack & AI",
+      badge: "01",
+      previewImage: "/images/projects/cabzy.webp",
+    },
+    {
+      label: "Skills",
+      href: "#skills",
+      marqueeText: "Core Capabilities",
+      secondaryText: "Frontend to GenAI",
+      badge: "02",
+      previewImage: "/images/projects/prepace.webp",
+    },
+    {
+      label: "About Me",
+      href: "#about",
+      marqueeText: "Behind The Code",
+      secondaryText: "Detail & Speed",
+      badge: "03",
+      previewImage: "/images/portrait.webp",
+    },
+    {
+      label: "Contact",
+      href: "#contact",
+      marqueeText: "Let's Build Together",
+      secondaryText: "Open to Work",
+      badge: "04",
+      previewImage: null,
+    },
+  ],
+
+  marqueeItems: [
+    "Full Stack Engineering",
+    "GenAI Systems",
+    "Interactive Interfaces",
+    "Based in India",
+    "Available for Freelance",
+  ],
 
   about: {
     displayHeading: {
@@ -24,33 +66,37 @@ export const portfolioData = {
       line2: "driven by",
       highlight2: "performance",
     },
-    paragraphs: [
-      "I'm Avinash, a multidisciplinary developer who bridges the gap between design and engineering. I don't just write code; I craft digital experiences that are fast, accessible, and visually striking.",
-      "With a background in full-stack development and GenAI, I bring a unique perspective to every project. My goal is to build software that feels inevitable.",
+    engineerParagraphs: [
+      "I'm Avinash, a final-year CS & engineering builder at HBTU who bridges design precision with scalable full-stack architecture. I love turning complex problems into fast, tactile digital products.",
+      "Across MERN stacks, Next.js interfaces, and Gemini/LangChain GenAI pipelines, my focus is simple: write clean software that performs effortlessly and feels inevitable.",
+    ],
+    offClockParagraphs: [
+      "When I step away from the terminal, you'll usually find me immersed in story-driven video games, analyzing cricket matches, or out on the field chasing a good game.",
+      "My philosophy off-screen carries straight back into code: keep interfaces sharp, stay curious, and build experiences that genuinely bring joy to the people using them.",
     ],
     portrait: "/images/portrait.webp",
-    resumeLink: "#", // Replace with actual resume URL
+    resumeLink: "#contact",
   },
 
   skills: [
     {
       category: "Frontend",
-      icon: "code",
-      technologies: ["React", "Next.js", "Tailwind", "GSAP", "Redux"],
+      icon: "ri-code-s-slash-line",
+      technologies: ["React", "Next.js", "Tailwind CSS", "GSAP", "Redux"],
     },
     {
       category: "Backend",
-      icon: "dns",
+      icon: "ri-server-line",
       technologies: ["Node.js", "Express", "MongoDB", "Firebase", "PostgreSQL"],
     },
     {
       category: "Gen AI",
-      icon: "psychology",
-      technologies: ["RAG", "LangChain", "Gemini", "System Design"],
+      icon: "ri-brain-line",
+      technologies: ["RAG", "LangChain", "Gemini API", "System Design"],
     },
     {
       category: "DevOps",
-      icon: "deployed_code",
+      icon: "ri-cloud-line",
       technologies: ["AWS", "Docker", "CI/CD", "Git", "Vercel"],
     },
   ],
@@ -63,6 +109,10 @@ export const portfolioData = {
       company: "Blink Tech",
       description:
         "Integrated technical features into web applications and optimized GenAI prompts to significantly reduce operational costs.",
+      highlights: [
+        "Engineered prompt optimization workflows lowering token overhead across production GenAI features.",
+        "Shipped responsive full-stack web features integrating LLM outputs cleanly into core UX.",
+      ],
     },
     {
       id: "exp-2",
@@ -71,69 +121,61 @@ export const portfolioData = {
       company: "NHAI Road Safety",
       description:
         "Ranked in the top 200 out of 40,000+ participants, developing AI-driven solutions for automated infrastructure and road maintenance.",
+      highlights: [
+        "Top 0.5% finalist nationwide out of 40,000+ competing engineering teams.",
+        "Built computer-vision and AI triage prototypes for automated road hazard detection.",
+      ],
     },
   ],
 
   projects: [
     {
       id: "proj-1",
-      title: "CRYPNEW",
+      title: "CABZY",
       year: "2025",
-      category: "Web Platform",
-      tagline: "Real-time Cryptocurrency, Weather, and News Dashboard",
+      category: "Full Stack",
+      tagline: "A Taxi Service Platform",
       description:
-        "A comprehensive dashboard integrating multiple APIs to deliver real-time financial and environmental data with a brutalist UI.",
-      techStack: ["React", "Tailwind", "REST APIs"],
+        "Full-stack ride-hailing web application handling live booking flows, fare calculation, driver dispatching, and route status updates.",
+      techStack: ["React", "Node.js", "MongoDB"],
       links: {
-        live: "https://crypnew.live",
-        github: "https://github.com/yourusername/crypnew",
+        live: "https://cabzy-taxi-service-frontend.onrender.com",
+        github: "https://github.com/iamavinashsingh/cabzy",
       },
-      image: "/images/projects/crypnew.jpg",
+      image: "/images/projects/cabzy.webp",
+      video: null,
     },
     {
       id: "proj-2",
-      title: "KARMAM",
-      year: "2026",
-      category: "SaaS App",
-      tagline: "SaaS Productivity & Discipline Engine",
+      title: "PrepAce",
+      year: "2025",
+      category: "AI Platform",
+      tagline: "An AI-based Interview Platform",
       description:
-        "A robust productivity tool designed to track daily, weekly, and monthly goals with automated insights.",
-      techStack: ["MERN Stack", "Tailwind CSS", "JWT Auth"],
+        "Interactive AI interview simulation platform powered by Gemini, generating role-specific prompts and structured feedback in real time.",
+      techStack: ["React", "Tailwind CSS", "Gemini API"],
       links: {
-        live: "https://karmam.app",
-        github: "https://github.com/yourusername/karmam",
+        live: "https://crypnew.vercel.app",
+        github: "https://github.com/iamavinashsingh/prepace",
       },
-      image: "/images/projects/karmam.jpg",
+      image: "/images/projects/prepace.webp",
+      video: null,
     },
     {
       id: "proj-3",
-      title: "KRITIQ",
-      year: "2026",
-      category: "VS Code Extension",
-      tagline: "AI-Powered VS Code Extension",
+      title: "Ochi",
+      year: "2024",
+      category: "Interactive UI",
+      tagline: "Ochi Design Clone",
       description:
-        "Leveraged Gemini AI and LangChain to build an extension that provides automated code reviews and security audits directly in the IDE.",
-      techStack: ["JavaScript", "LangChain", "Gemini API"],
+        "High-craft interactive frontend showcase recreating kinetic typography, eye-tracking visuals, and smooth scroll choreography.",
+      techStack: ["React", "GSAP", "Framer Motion"],
       links: {
-        live: "https://marketplace.visualstudio.com/",
-        github: "https://github.com/yourusername/kritiq",
+        live: "https://ochi-clone-here.netlify.app/",
+        github: "https://github.com/iamavinashsingh/ochi",
       },
-      image: "/images/projects/kritiq.jpg",
-    },
-    {
-      id: "proj-4",
-      title: "CABZY",
-      year: "2025",
-      category: "Mobile App",
-      tagline: "A Taxi Service Platform",
-      description:
-        "Full-stack application managing ride bookings, driver dispatching, and real-time location tracking.",
-      techStack: ["React Native", "Node.js", "MongoDB"],
-      links: {
-        live: "https://cabzy.live",
-        github: "https://github.com/yourusername/cabzy",
-      },
-      image: "/images/projects/cabzy.jpg",
+      image: "/images/projects/ochi.webp",
+      video: null,
     },
   ],
 };

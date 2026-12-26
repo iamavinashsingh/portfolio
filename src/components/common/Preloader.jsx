@@ -1,143 +1,120 @@
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { useRef, useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useTransitionContext } from "../../context/hooks";
+import { prefersReducedMotion } from "../../utils/animations";
 
-const Preloader = (props) => {
-  const currentPath = useLocation().pathname;
-  const stairParentRef = useRef(null);
-  const pageRef = useRef(null);
+const Preloader = () => {
+  const { isPreloaderDone, markPreloaderDone } = useTransitionContext();
+  const rootRef = useRef(null);
+  const fillRef = useRef(null);
+  const wordWrapRef = useRef(null);
   const counterRef = useRef(null);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [visible, setVisible] = useState(() => !isPreloaderDone);
 
-  // Only show the preloader on initial site load
   useEffect(() => {
-    const loaded = sessionStorage.getItem("portfolio-loaded");
-    if (loaded) {
-      setHasLoaded(true);
+    if (isPreloaderDone || prefersReducedMotion() || !rootRef.current) {
+      return;
     }
-  }, []);
 
-  useGSAP(
-    function () {
-      if (hasLoaded) {
-        // Simple fade-in for route changes instead of full preloader
-        gsap.from(pageRef.current, {
-          opacity: 0,
-          duration: 0.4,
-          ease: "power2.out",
-        });
-        return;
-      }
+    const ctx = gsap.context(() => {
+      const stairs = rootRef.current.querySelectorAll(".preloader-stair");
+      const counter = { value: 0 };
 
       const tl = gsap.timeline({
         onComplete: () => {
-          sessionStorage.setItem("portfolio-loaded", "true");
+          setVisible(false);
         },
       });
 
-      // Counter animation 0 → 100
+      // Phase 1: Brand fill sweep & crisp counter 00 -> 100
       tl.to(
-        counterRef.current,
+        fillRef.current,
         {
-          innerText: 100,
-          duration: 1.5,
+          width: "100%",
+          duration: 1.05,
           ease: "power2.inOut",
-          snap: { innerText: 1 },
-          onUpdate: function () {
-            if (counterRef.current) {
-              counterRef.current.textContent =
-                Math.round(
-                  gsap.getProperty(counterRef.current, "innerText")
-                ) + "%";
-            }
+        },
+        0
+      )
+        .to(
+          counter,
+          {
+            value: 100,
+            duration: 1.05,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              if (counterRef.current) {
+                counterRef.current.textContent = `${String(
+                  Math.round(counter.value)
+                ).padStart(2, "0")}%`;
+              }
+            },
           },
-        },
-        0
-      );
+          0
+        )
+        // Phase 2: Lift wordmark & counter cleanly
+        .to(
+          [wordWrapRef.current, counterRef.current],
+          {
+            y: -24,
+            opacity: 0,
+            duration: 0.35,
+            ease: "power3.in",
+          },
+          "+=0.1"
+        )
+        // Notify Hero & Navbar to begin rising right as stairs peel away
+        .add(() => {
+          markPreloaderDone();
+        })
+        // Phase 3: Video 1-inspired 5-column staggered stair peel-out
+        .to(stairs, {
+          yPercent: 100,
+          duration: 0.65,
+          stagger: { amount: 0.24, from: "start" },
+          ease: "expo.inOut",
+        });
+    }, rootRef);
 
-      // Show stair container
-      tl.to(
-        stairParentRef.current,
-        {
-          display: "block",
-        },
-        0
-      );
+    return () => ctx.revert();
+  }, [isPreloaderDone, markPreloaderDone]);
 
-      // Stairs expand down
-      tl.from(
-        ".stair",
-        {
-          height: 0,
-          duration: 0.6,
-          stagger: { amount: -0.2 },
-          ease: "power2.inOut",
-        },
-        0.2
-      );
-
-      // Counter fade out
-      tl.to(counterRef.current, {
-        opacity: 0,
-        duration: 0.3,
-      });
-
-      // Stairs slide out
-      tl.to(".stair", {
-        y: "100%",
-        duration: 0.6,
-        stagger: { amount: -0.25 },
-        ease: "power2.inOut",
-      });
-
-      // Hide stair container
-      tl.to(stairParentRef.current, {
-        display: "none",
-      });
-
-      // Reset stairs for potential reuse
-      tl.set(".stair", { y: "0%" });
-
-      // Page reveal
-      gsap.from(pageRef.current, {
-        opacity: 0,
-        delay: 1.3,
-        duration: 0.6,
-        ease: "power2.out",
-      });
-    },
-    [currentPath, hasLoaded]
-  );
+  if (!visible || isPreloaderDone) return null;
 
   return (
-    <div>
-      {/* Stair Preloader */}
-      <div
-        ref={stairParentRef}
-        className="h-screen w-full fixed z-[60] top-0"
-        style={{ display: hasLoaded ? "none" : "block" }}
-      >
-        <div className="h-full w-full flex">
-          <div className="stair h-full w-1/5 bg-[#0a0a0a]" />
-          <div className="stair h-full w-1/5 bg-[#0a0a0a]" />
-          <div className="stair h-full w-1/5 bg-[#0a0a0a]" />
-          <div className="stair h-full w-1/5 bg-[#0a0a0a]" />
-          <div className="stair h-full w-1/5 bg-[#0a0a0a]" />
-        </div>
-        {/* Counter */}
-        <div className="absolute inset-0 flex items-end justify-end p-10">
-          <span
-            ref={counterRef}
-            className="text-white text-6xl sm:text-8xl font-bold tracking-tighter"
-          >
-            0%
+    <div
+      ref={rootRef}
+      id="preloader"
+      aria-hidden="true"
+      className="!bg-transparent pointer-events-auto"
+    >
+      {/* 5-Column Dark Stair Background */}
+      <div className="absolute inset-0 flex h-full w-full">
+        {[0, 1, 2, 3, 4].map((col) => (
+          <div
+            key={col}
+            className="preloader-stair h-full w-1/5 bg-[#0a0a0a] border-r border-white/[0.04] last:border-r-0"
+          />
+        ))}
+      </div>
+
+      {/* Centered Brand Wipe */}
+      <div ref={wordWrapRef} className="relative z-10 px-6">
+        <div className="preloader-word uppercase">
+          AVINASH...
+          <span ref={fillRef} className="preloader-fill">
+            AVINASH...
           </span>
         </div>
       </div>
 
-      {/* Page Content */}
-      <div ref={pageRef}>{props.children}</div>
+      {/* Bottom Right Minimal Counter */}
+      <span
+        ref={counterRef}
+        className="absolute bottom-6 right-6 md:bottom-10 md:right-10 z-10 font-mono text-xs md:text-sm tracking-widest text-white/60"
+      >
+        00%
+      </span>
     </div>
   );
 };

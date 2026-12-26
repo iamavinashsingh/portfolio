@@ -1,86 +1,178 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "../../utils/animations";
 
 const CustomCursor = () => {
   const cursorRef = useRef(null);
-  const textRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const labelRef = useRef(null);
 
   useEffect(() => {
-    // Hide on touch devices
-    const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-    if (isTouch) {
-      setIsVisible(false);
-      return;
-    }
-
     const cursor = cursorRef.current;
-    const text = textRef.current;
+    const labelEl = labelRef.current;
+    if (!cursor || !labelEl) return;
+
+    const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+    const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
+    if (isTouch || !hasFinePointer || prefersReducedMotion()) return;
+
+    gsap.set(cursor, {
+      xPercent: -50,
+      yPercent: -50,
+      width: 10,
+      height: 10,
+      scaleX: 1,
+      scaleY: 1,
+      opacity: 0,
+    });
 
     const xTo = gsap.quickTo(cursor, "x", {
-      duration: 0.15,
-      ease: "power2",
+      duration: 0.16,
+      ease: "power3.out",
     });
     const yTo = gsap.quickTo(cursor, "y", {
-      duration: 0.15,
-      ease: "power2",
+      duration: 0.16,
+      ease: "power3.out",
+    });
+    const scaleXTo = gsap.quickTo(cursor, "scaleX", {
+      duration: 0.22,
+      ease: "power3.out",
+    });
+    const scaleYTo = gsap.quickTo(cursor, "scaleY", {
+      duration: 0.22,
+      ease: "power3.out",
     });
 
-    const moveCursor = (e) => {
-      xTo(e.clientX);
-      yTo(e.clientY);
+    let prevX = 0;
+    let prevY = 0;
+    let settleTimer = null;
+    let activeMode = "dot";
+    let activeText = "";
 
-      const isPointer = e.target.closest("[data-cursor-pointer]");
-      const isProject = e.target.closest("[data-cursor-project]");
+    const setCursorMode = (mode, text = "") => {
+      if (activeMode === mode && activeText === text) return;
+      activeMode = mode;
+      activeText = text;
 
-      if (isProject) {
+      if (mode === "label") {
+        labelEl.textContent = text;
+        cursor.style.mixBlendMode = "normal";
         gsap.to(cursor, {
-          scale: 4,
-          duration: 0.3,
-          ease: "power2.out",
+          width: "auto",
+          height: 28,
+          paddingLeft: 12,
+          paddingRight: 12,
+          scaleX: 1,
+          scaleY: 1,
+          duration: 0.22,
+          ease: "power3.out",
+          overwrite: "auto",
         });
-        if (text) {
-          text.textContent = "VIEW";
-          gsap.to(text, { opacity: 1, duration: 0.2 });
-        }
-      } else if (isPointer) {
+        gsap.to(labelEl, { opacity: 1, duration: 0.16 });
+      } else if (mode === "pointer") {
+        labelEl.textContent = "";
+        cursor.style.mixBlendMode = "difference";
+        gsap.to(labelEl, { opacity: 0, duration: 0.12 });
         gsap.to(cursor, {
-          scale: 2.5,
-          duration: 0.3,
-          ease: "power2.out",
+          width: 10,
+          height: 10,
+          paddingLeft: 0,
+          paddingRight: 0,
+          duration: 0.2,
+          ease: "power3.out",
+          overwrite: "auto",
         });
-        if (text) gsap.to(text, { opacity: 0, duration: 0.15 });
+        scaleXTo(2.2);
+        scaleYTo(2.2);
       } else {
+        labelEl.textContent = "";
+        cursor.style.mixBlendMode = "difference";
+        gsap.to(labelEl, { opacity: 0, duration: 0.12 });
         gsap.to(cursor, {
-          scale: 1,
-          duration: 0.3,
-          ease: "power2.out",
+          width: 10,
+          height: 10,
+          paddingLeft: 0,
+          paddingRight: 0,
+          duration: 0.2,
+          ease: "power3.out",
+          overwrite: "auto",
         });
-        if (text) gsap.to(text, { opacity: 0, duration: 0.15 });
       }
     };
 
-    window.addEventListener("mousemove", moveCursor);
-    return () => window.removeEventListener("mousemove", moveCursor);
+    const handleMouseMove = (e) => {
+      clearTimeout(settleTimer);
+
+      const dx = Math.abs(e.clientX - prevX);
+      const dy = Math.abs(e.clientY - prevY);
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      xTo(e.clientX);
+      yTo(e.clientY);
+
+      gsap.to(cursor, { opacity: 1, duration: 0.18, overwrite: "auto" });
+
+      const labelTarget = e.target.closest("[data-cursor-label]");
+      const pointerTarget = e.target.closest("[data-cursor-pointer]");
+
+      if (labelTarget) {
+        const text = labelTarget.getAttribute("data-cursor-label") || "";
+        setCursorMode("label", text);
+        return;
+      }
+
+      if (pointerTarget) {
+        setCursorMode("pointer");
+        return;
+      }
+
+      setCursorMode("dot");
+
+      const stretchX = gsap.utils.clamp(0.82, 1.32, 1 + (dx - dy) * 0.012);
+      const stretchY = gsap.utils.clamp(0.82, 1.32, 1 + (dy - dx) * 0.012);
+      scaleXTo(stretchX);
+      scaleYTo(stretchY);
+
+      settleTimer = setTimeout(() => {
+        if (activeMode === "dot") {
+          scaleXTo(1);
+          scaleYTo(1);
+        }
+      }, 90);
+    };
+
+    const handleMouseLeave = () => {
+      gsap.to(cursor, { opacity: 0, duration: 0.2, overwrite: "auto" });
+    };
+
+    const handleClick = (e) => {
+      requestAnimationFrame(() => {
+        const labelTarget = e.target.closest("[data-cursor-label]");
+        if (labelTarget) {
+          const text = labelTarget.getAttribute("data-cursor-label") || "";
+          setCursorMode("label", text);
+        }
+      });
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("click", handleClick, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("click", handleClick);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      clearTimeout(settleTimer);
+    };
   }, []);
 
-  if (!isVisible) return null;
-
   return (
-    <div
-      ref={cursorRef}
-      className="fixed top-0 left-0 z-[999] pointer-events-none mix-blend-difference"
-      style={{ transform: "translate(-50%, -50%)" }}
-    >
-      <div className="relative flex items-center justify-center">
-        <div className="w-3 h-3 bg-white rounded-full" />
-        <span
-          ref={textRef}
-          className="absolute text-[6px] font-bold tracking-widest text-white opacity-0 whitespace-nowrap"
-        >
-          VIEW
-        </span>
-      </div>
+    <div ref={cursorRef} id="minicircle" aria-hidden="true">
+      <span
+        ref={labelRef}
+        className="text-[10px] font-mono font-bold uppercase tracking-widest text-black whitespace-nowrap opacity-0 select-none"
+      />
     </div>
   );
 };

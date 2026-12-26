@@ -1,71 +1,262 @@
+import { useRef, useEffect, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioData } from "../../data/portfolioData";
+import { useTransitionContext } from "../../context/hooks";
+import { smoothScrollTo } from "../../hooks/useLenis";
+import { prefersReducedMotion } from "../../utils/animations";
+import RollLink from "../ui/RollLink";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const { personalInfo } = portfolioData;
 
 const Hero = () => {
+  const containerRef = useRef(null);
+  const line1WrapRef = useRef(null);
+  const line2WrapRef = useRef(null);
+  const heroFooterRef = useRef(null);
+  const dotWrapRef = useRef(null);
+  const dotRef = useRef(null);
+  const [dotHovered, setDotHovered] = useState(false);
+
+  const { isPreloaderDone } = useTransitionContext();
+
+  // Entrance choreography synced with Preloader completion
+  useEffect(() => {
+    if (!isPreloaderDone || !containerRef.current) return;
+
+    const elems = containerRef.current.querySelectorAll(".boundingElem");
+
+    if (prefersReducedMotion()) {
+      gsap.set(elems, { y: 0 });
+      gsap.set(heroFooterRef.current, { y: 0, opacity: 1 });
+      gsap.set(dotRef.current, { scale: 1, opacity: 1 });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ delay: 0.08 });
+
+      tl.to(elems, {
+        y: 0,
+        ease: "expo.out",
+        duration: 1.25,
+        stagger: 0.11,
+      })
+        .fromTo(
+          dotRef.current,
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2)" },
+          "-=0.8"
+        )
+        .fromTo(
+          heroFooterRef.current,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          "-=0.85"
+        );
+
+      // Scroll-split parallax parting FULL STACK & DEVELOPER outward on scroll
+      if (line1WrapRef.current && line2WrapRef.current) {
+        const isDesktop = window.innerWidth >= 768;
+        const drift = isDesktop ? 42 : 16;
+
+        gsap.to(line1WrapRef.current, {
+          x: -drift,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.45,
+          },
+        });
+
+        gsap.to(line2WrapRef.current, {
+          x: drift,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.45,
+          },
+        });
+      }
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [isPreloaderDone]);
+
+  // Magnetic proximity attraction on Hero signature white dot (desktop)
+  useEffect(() => {
+    const wrap = dotWrapRef.current;
+    const dot = dotRef.current;
+    if (!wrap || !dot || prefersReducedMotion()) return;
+    const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+    if (isTouch) return;
+
+    const xTo = gsap.quickTo(dot, "x", {
+      duration: 0.45,
+      ease: "elastic.out(1, 0.4)",
+    });
+    const yTo = gsap.quickTo(dot, "y", {
+      duration: 0.45,
+      ease: "elastic.out(1, 0.4)",
+    });
+
+    const handleMove = (e) => {
+      const rect = wrap.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 110) {
+        xTo(dx * 0.38);
+        yTo(dy * 0.38);
+      } else {
+        xTo(0);
+        yTo(0);
+      }
+    };
+
+    window.addEventListener("mousemove", handleMove, { passive: true });
+    return () => window.removeEventListener("mousemove", handleMove);
+  }, []);
+
   return (
     <section
+      ref={containerRef}
       id="hero"
-      className="min-h-screen flex flex-col justify-center relative px-6 md:px-10 pt-20 pb-10 border-b border-white/20"
+      className="min-h-[100svh] flex flex-col justify-between relative px-6 md:px-10 pt-24 pb-8 md:pb-10"
     >
       {/* Main Typography */}
-      <div className="relative z-10 select-none mt-auto mb-auto">
-        <div className="reveal-up">
-          <h2 className="font-display font-bold text-6xl md:text-8xl lg:text-[10rem] xl:text-[13rem] uppercase brutalist-text tracking-tighter text-white">
-            Full Stack
-          </h2>
+      <div className="relative z-10 select-none my-auto pt-6 md:pt-10">
+        <div ref={line1WrapRef} className="will-change-transform">
+          <div className="bounding">
+            <h1 className="boundingElem font-display font-bold text-[14.5vw] sm:text-[13vw] md:text-[11vw] lg:text-[9.5rem] xl:text-[11.5rem] uppercase brutalist-text tracking-tighter text-[var(--color-heading)]">
+              Full Stack
+            </h1>
+          </div>
         </div>
-        <div className="reveal-up delay-100 flex flex-col md:items-end">
-          <div className="relative">
-            <h2 className="font-display font-bold text-6xl md:text-8xl lg:text-[10rem] xl:text-[13rem] uppercase brutalist-text tracking-tighter text-white">
+
+        <div
+          ref={line2WrapRef}
+          className="md:pl-[12vw] lg:pl-[13vw] w-fit max-w-full mt-1 md:mt-0 will-change-transform"
+        >
+          <div className="bounding">
+            <h2 className="boundingElem font-display font-bold text-[14.5vw] sm:text-[13vw] md:text-[11vw] lg:text-[9.5rem] xl:text-[11.5rem] uppercase brutalist-text tracking-tighter text-[var(--color-heading)]">
               Developer
             </h2>
-            <div className="absolute -bottom-8 right-0 md:bottom-6 md:-right-4 reveal-up delay-300">
-              <span className="block text-right text-xs md:text-sm font-bold tracking-widest uppercase text-white/80">
+          </div>
+
+          <div className="flex justify-end mt-2 md:mt-3">
+            <div className="bounding">
+              <p className="boundingElem text-[11px] sm:text-xs md:text-sm font-bold tracking-widest uppercase text-white/90">
                 {personalInfo.location}
-              </span>
+              </p>
             </div>
+          </div>
+        </div>
+
+        {/* Magnetic Center Dot Accent */}
+        <div className="flex justify-center md:justify-start md:pl-[62%] mt-8 md:mt-6">
+          <div
+            ref={dotWrapRef}
+            onMouseEnter={() => setDotHovered(true)}
+            onMouseLeave={() => setDotHovered(false)}
+            className="relative inline-flex items-center justify-center p-4 -m-4"
+            data-cursor-pointer
+          >
+            <span
+              ref={dotRef}
+              style={{ opacity: isPreloaderDone ? 1 : 0 }}
+              className={`inline-flex items-center justify-center rounded-full bg-white text-black font-mono text-[9px] font-bold uppercase tracking-widest whitespace-nowrap transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                dotHovered ? "px-3 py-1" : "w-2 h-2"
+              }`}
+            >
+              {dotHovered ? "Open to Work" : null}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Center Dot */}
-      <div className="absolute top-1/2 left-[60%] w-2 h-2 bg-white rounded-full hidden md:block reveal-up delay-500" />
-
-      {/* Bottom Bar */}
-      <div className="mt-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-end w-full relative z-20 pt-20">
+      {/* Hero Footer */}
+      <div
+        ref={heroFooterRef}
+        style={{ opacity: isPreloaderDone ? 1 : 0 }}
+        className="mt-auto grid grid-cols-1 sm:grid-cols-2 gap-6 items-end w-full relative z-20 pt-10"
+      >
         {/* Social Links */}
-        <div className="flex gap-8 text-sm font-bold uppercase tracking-wide reveal-up delay-300">
-          <a
+        <div className="flex items-center gap-8 md:gap-20 text-xs sm:text-sm font-bold uppercase tracking-wide order-2 sm:order-1">
+          <RollLink
+            label="LinkedIn"
             href={personalInfo.contact.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="arrow-hover flex items-center gap-1 hover:opacity-60 transition-opacity"
-          >
-            LinkedIn
-            <span className="material-symbols-outlined text-base arrow-icon -rotate-45">
-              arrow_forward
-            </span>
-          </a>
-          <a
+            external
+            arrow
+            className="hover:opacity-70 transition-opacity"
+          />
+          <RollLink
+            label="GitHub"
             href={personalInfo.contact.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="arrow-hover flex items-center gap-1 hover:opacity-60 transition-opacity"
-          >
-            GitHub
-            <span className="material-symbols-outlined text-base arrow-icon -rotate-45">
-              arrow_forward
-            </span>
-          </a>
+            external
+            arrow
+            className="hover:opacity-70 transition-opacity"
+          />
         </div>
 
-        {/* Availability */}
-        <div className="flex flex-col items-start md:items-end gap-1 text-right reveal-up delay-300">
-          <p className="uppercase font-bold tracking-wide text-sm md:text-base leading-tight">
-            {personalInfo.availability}
-          </p>
-          <p className="text-white/60 text-sm">{personalInfo.workPreference}</p>
+        {/* Right Side: Availability + Looping Drop-Through Scroll Cues */}
+        <div className="flex items-end justify-between sm:justify-end gap-6 order-1 sm:order-2">
+          <div className="flex flex-col sm:items-end gap-1 text-left sm:text-right">
+            <div className="bounding">
+              <p className="boundingElem uppercase font-bold tracking-wide text-xs sm:text-sm md:text-base leading-tight">
+                {personalInfo.availability}
+              </p>
+            </div>
+            <div className="bounding">
+              <p className="boundingElem text-white/60 uppercase font-medium tracking-wide text-xs sm:text-sm">
+                {personalInfo.workPreference}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => smoothScrollTo("#projects")}
+              aria-label="Scroll to selected works"
+              className="scroll-circle"
+              data-cursor-pointer
+            >
+              <i className="ri-arrow-down-line scroll-arrow-primary" />
+              <i
+                className="ri-arrow-down-line scroll-arrow-clone"
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => smoothScrollTo("#about")}
+              aria-label="Scroll to about section"
+              className="scroll-circle"
+              data-cursor-pointer
+            >
+              <i className="ri-arrow-down-line scroll-arrow-primary" />
+              <i
+                className="ri-arrow-down-line scroll-arrow-clone"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
         </div>
       </div>
     </section>

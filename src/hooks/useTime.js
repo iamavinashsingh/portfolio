@@ -1,25 +1,27 @@
 import { useState, useEffect } from "react";
 
-export default function useTime() {
-  const [time, setTime] = useState(formatTime());
+export default function useTime(options = {}) {
+  const { hour12 = true, showZone = false } = options;
+  const [time, setTime] = useState(() => formatTime({ hour12, showZone }));
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setTime(formatTime());
+      setTime(formatTime({ hour12, showZone }));
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [hour12, showZone]);
 
   return time;
 }
 
-function formatTime() {
+function formatTime({ hour12, showZone }) {
   const now = new Date();
-  return now.toLocaleTimeString("en-US", {
+  const formatted = now.toLocaleTimeString("en-US", {
     timeZone: "Asia/Kolkata",
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-    hour12: false,
-  }) + " IST";
+    hour12,
+  });
+  return showZone ? `${formatted} IST` : formatted;
 }

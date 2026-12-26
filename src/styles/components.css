@@ -1,69 +1,129 @@
 /* ------------------------------------------------ */
-/* REVEAL ANIMATION                                 */
+/* ARROW & KINETIC ROLL EFFECTS                     */
 /* ------------------------------------------------ */
-.reveal-up {
-  opacity: 0;
-  transform: translateY(20px);
-  animation: revealUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.arrow-hover .arrow-icon {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes revealUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-500 { animation-delay: 500ms; }
-.delay-700 { animation-delay: 700ms; }
-
-/* ------------------------------------------------ */
-/* ARROW HOVER EFFECT                               */
-/* ------------------------------------------------ */
 .arrow-hover:hover .arrow-icon {
-  transform: translate(4px, -4px);
+  transform: translate(3px, -3px);
 }
-.arrow-icon {
-  transition: transform 0.3s ease;
+
+.roll-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.roll-track {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.roll-primary,
+.roll-clone {
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.roll-clone {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+}
+
+.roll-link:hover .roll-primary {
+  transform: translateY(-100%);
+}
+
+.roll-link:hover .roll-clone {
+  transform: translateY(-100%);
 }
 
 /* ------------------------------------------------ */
 /* BRUTALIST TYPOGRAPHY                             */
 /* ------------------------------------------------ */
 .brutalist-text {
-  line-height: 0.85;
+  line-height: 0.86;
 }
 
 /* ------------------------------------------------ */
-/* PROJECT IMAGE REVEAL                             */
+/* VERTICAL WRITING MODE (Skills Desktop Strips)    */
 /* ------------------------------------------------ */
-.project-item:hover .project-image-reveal {
-  opacity: 1;
-  transform: scale(1) translate(-50%, -50%);
-}
-
-.project-image-reveal {
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+@media (min-width: 768px) {
+  .writing-vertical {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
 }
 
 /* ------------------------------------------------ */
-/* SKILL STRIP EXPAND                               */
+/* PROJECT HOVER PREVIEW (cursor-following)         */
 /* ------------------------------------------------ */
-.skill-strip {
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+.project-hover-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
-.skill-strip:hover {
-  flex-grow: 2;
-  background-color: #f5f5f5;
-  color: #000000;
+/* ------------------------------------------------ */
+/* K72 MENU OVERLAY MARQUEE                         */
+/* ------------------------------------------------ */
+@keyframes k72Marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.menu-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: k72Marquee 14s linear infinite;
+  will-change: transform;
+}
+
+.menu-marquee-strip {
+  clip-path: inset(50% 0% 50% 0%);
+  transition: clip-path 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu-row:hover .menu-marquee-strip,
+.menu-row:focus-within .menu-marquee-strip {
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+/* ------------------------------------------------ */
+/* FILM GRAIN OVERLAY (2.5% tactile cinema print)   */
+/* ------------------------------------------------ */
+.film-grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 950;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainShift 8s steps(10) infinite;
+}
+
+@keyframes grainShift {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2%, 2%); }
+  40% { transform: translate(2%, -2%); }
+  60% { transform: translate(-1%, -3%); }
+  80% { transform: translate(3%, 1%); }
 }
 
 /* ------------------------------------------------ */
@@ -76,7 +136,7 @@
   z-index: 0;
   display: flex;
   justify-content: space-between;
-  opacity: 0.1;
+  opacity: 0.07;
 }
 
 .grid-overlay .grid-line {
@@ -89,20 +149,53 @@
 /* HUGE TEXT (footer CTA)                           */
 /* ------------------------------------------------ */
 .text-huge {
-  font-size: 14vw;
+  font-size: clamp(3.5rem, 12.5vw, 13rem);
 }
 
 /* ------------------------------------------------ */
-/* TIMELINE DOT                                     */
+/* SCROLL-DOWN CIRCLES (drop-through arrow loop)    */
 /* ------------------------------------------------ */
-.timeline-dot {
-  width: 12px;
-  height: 12px;
+.scroll-circle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
   border-radius: 50%;
-  border: 2px solid;
+  background-color: #a3a3a3;
+  overflow: hidden;
+  transition: background-color 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-circle:hover {
+  background-color: #ffffff;
+  transform: scale(1.06);
+}
+
+.scroll-circle .scroll-arrow-primary,
+.scroll-circle .scroll-arrow-clone {
   position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-  z-index: 10;
+  font-size: 1rem;
+  color: #000000;
+  font-weight: 900;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-circle .scroll-arrow-clone {
+  transform: translateY(-160%);
+}
+
+.scroll-circle:hover .scroll-arrow-primary {
+  transform: translateY(160%);
+}
+
+.scroll-circle:hover .scroll-arrow-clone {
+  transform: translateY(0%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-grain {
+    animation: none;
+  }
 }

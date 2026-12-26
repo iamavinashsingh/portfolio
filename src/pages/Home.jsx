@@ -1,4 +1,5 @@
 import Hero from "../components/home/Hero";
+import MarqueeRibbon from "../components/ui/MarqueeRibbon";
 import ProjectList from "../components/home/ProjectList";
 import Skills from "../components/home/Skills";
 import Timeline from "../components/home/Timeline";
@@ -8,6 +9,7 @@ const Home = () => {
   return (
     <>
       <Hero />
+      <MarqueeRibbon />
       <ProjectList />
       <Skills />
       <Timeline />
