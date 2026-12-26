@@ -3,55 +3,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const EASE_OUT_EXPO = "expo.out";
-export const EASE_IN_OUT_EXPO = "expo.inOut";
-export const EASE_OUT_POWER = "power3.out";
-
 /**
  * Returns true if the user has requested reduced motion.
  */
 export function prefersReducedMotion() {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/**
- * Staggered fade-up animation for hero text lines
- */
-export function staggerFadeUp(targets, options = {}) {
-  if (prefersReducedMotion()) {
-    return gsap.set(targets, { y: 0, opacity: 1 });
-  }
-  return gsap.from(targets, {
-    y: options.y ?? 100,
-    opacity: 0,
-    duration: options.duration || 1.1,
-    ease: options.ease || "power4.out",
-    stagger: options.stagger || 0.12,
-    delay: options.delay || 0,
-  });
-}
-
-/**
- * Scroll-triggered fade-up for section elements
- */
-export function scrollFadeUp(target, options = {}) {
-  if (prefersReducedMotion()) {
-    return gsap.set(target, { y: 0, opacity: 1 });
-  }
-  return gsap.from(target, {
-    y: options.y ?? 48,
-    opacity: 0,
-    duration: options.duration || 0.9,
-    ease: options.ease || EASE_OUT_POWER,
-    stagger: options.stagger || 0,
-    scrollTrigger: {
-      trigger: options.trigger || target,
-      start: options.start || "top 86%",
-      end: options.end || "top 55%",
-      toggleActions: "play none none none",
-    },
-  });
 }
 
 /**

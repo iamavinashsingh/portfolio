@@ -26,13 +26,13 @@ function drawRocket(ctx, x, y, angle, scale, flicker, asLogoImg) {
   ctx.rotate(angle);
   ctx.scale(scale, scale);
 
-  // Thruster flame cone
+  // Thruster flame cone (stark monochrome titanium plasma)
   const flameLen = 30 + flicker * 18;
   const flameGrad = ctx.createLinearGradient(-18, 0, -18 - flameLen, 0);
   flameGrad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
-  flameGrad.addColorStop(0.35, "rgba(255, 200, 120, 0.88)");
-  flameGrad.addColorStop(0.75, "rgba(255, 120, 50, 0.45)");
-  flameGrad.addColorStop(1, "rgba(255, 90, 30, 0)");
+  flameGrad.addColorStop(0.35, "rgba(232, 232, 232, 0.78)");
+  flameGrad.addColorStop(0.75, "rgba(175, 175, 175, 0.34)");
+  flameGrad.addColorStop(1, "rgba(110, 110, 110, 0)");
 
   ctx.fillStyle = flameGrad;
   ctx.beginPath();
@@ -126,8 +126,7 @@ function drawRocket(ctx, x, y, angle, scale, flicker, asLogoImg) {
   ctx.restore();
 }
 
-const Preloader = () => {
-  const { markPreloaderDone } = useTransitionContext();
+const PreloaderStage = ({ durationMs, markPreloaderDone }) => {
   const rootRef = useRef(null);
   const veilRef = useRef(null);
   const canvasRef = useRef(null);
@@ -136,9 +135,6 @@ const Preloader = () => {
   const markDoneRef = useRef(markPreloaderDone);
 
   const [visible, setVisible] = useState(() => !prefersReducedMotion());
-  const [audioLockedPrompt, setAudioLockedPrompt] = useState(
-    () => typeof window !== "undefined" && !soundEngine.isRunning()
-  );
 
   useEffect(() => {
     markDoneRef.current = markPreloaderDone;
@@ -148,6 +144,12 @@ const Preloader = () => {
     if (prefersReducedMotion()) {
       markDoneRef.current?.();
       return;
+    }
+
+    try {
+      sessionStorage.setItem("as_preloader_seen", "1");
+    } catch {
+      // ignore storage errors in restricted contexts
     }
 
     const canvas = canvasRef.current;
@@ -169,7 +171,6 @@ const Preloader = () => {
     const asLogoImg = new Image();
     asLogoImg.src = "/avi-icon-light.webp";
 
-    const durationMs = 2500;
     const startTime = performance.now();
     let heroTriggered = false;
     let soundStarted = false;
@@ -195,14 +196,12 @@ const Preloader = () => {
       if (stopper) {
         soundStarted = true;
         stopRocketAudio = stopper;
-        setAudioLockedPrompt(false);
       }
     };
 
     tryStartSoundSync();
 
     const unsubscribeUnlock = soundEngine.onUnlock(() => {
-      setAudioLockedPrompt(false);
       tryStartSoundSync();
     });
 
@@ -312,11 +311,11 @@ const Preloader = () => {
 
         const ratio = p.life / p.maxLife;
         if (p.kind === "core") {
-          ctx.fillStyle = `rgba(255, 250, 235, ${ratio * 0.92})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${ratio * 0.92})`;
         } else if (p.kind === "ember") {
-          ctx.fillStyle = `rgba(255, 165, 70, ${ratio * 0.85})`;
+          ctx.fillStyle = `rgba(212, 212, 212, ${ratio * 0.65})`;
         } else {
-          ctx.fillStyle = `rgba(170, 170, 170, ${ratio * 0.22})`;
+          ctx.fillStyle = `rgba(145, 145, 145, ${ratio * 0.22})`;
         }
 
         ctx.beginPath();
@@ -349,7 +348,7 @@ const Preloader = () => {
       window.removeEventListener("touchstart", onGesture);
       if (stopRocketAudio) stopRocketAudio();
     };
-  }, []);
+  }, [durationMs]);
 
   if (!visible) return null;
 
@@ -374,11 +373,6 @@ const Preloader = () => {
         <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/50">
           Avinash Singh // Launching
         </span>
-        {audioLockedPrompt && (
-          <span className="font-mono text-[10px] uppercase tracking-widest text-white/75 animate-pulse">
-            [ Tap or Press Any Key for Audio ]
-          </span>
-        )}
       </div>
 
       <span
@@ -388,6 +382,18 @@ const Preloader = () => {
         01%
       </span>
     </div>
+  );
+};
+
+const Preloader = () => {
+  const { markPreloaderDone, preloaderRun } = useTransitionContext();
+
+  return (
+    <PreloaderStage
+      key={preloaderRun.runId}
+      durationMs={preloaderRun.durationMs}
+      markPreloaderDone={markPreloaderDone}
+    />
   );
 };
 

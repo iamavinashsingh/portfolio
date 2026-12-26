@@ -45,6 +45,7 @@ const DrawAccent = ({
           d="M14 48C14 21 72 8 135 9C198 10 248 25 247 47C246 69 190 80 128 79C66 78 21 66 26 42"
           stroke="currentColor"
           strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
           strokeLinecap="round"
           strokeLinejoin="round"
           style={{ opacity: 0 }}

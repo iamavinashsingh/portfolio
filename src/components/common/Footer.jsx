@@ -218,7 +218,7 @@ const Footer = () => {
             className="text-[11px] hover:text-white transition-colors uppercase"
             data-cursor-pointer
           >
-            [ ⌘K ]
+            [ ⌘K Command ]
           </button>
           <span>LOCAL TIME: {time}</span>
           <RollLink

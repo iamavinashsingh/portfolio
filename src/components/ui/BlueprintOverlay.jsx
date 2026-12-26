@@ -4,7 +4,7 @@ import { useAppState } from "../../context/hooks";
 
 /**
  * Architectural Blueprint / X-Ray Wireframe Overlay.
- * Activated by holding Space or toggling [ X-RAY ].
+ * Activated by holding X or toggling [ X-RAY ].
  */
 const BlueprintOverlay = () => {
   const { isXray, toggleXray } = useAppState();

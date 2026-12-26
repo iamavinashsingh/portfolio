@@ -24,7 +24,7 @@ const ProjectPreviewCard = ({ project, velocityRef, isActive }) => {
           loop
           muted
           playsInline
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover grayscale contrast-125"
         />
       ) : (
         <RipplePreviewCanvas
@@ -51,7 +51,7 @@ const ProjectList = () => {
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [isTouchDevice] = useState(() => {
     if (typeof window === "undefined") return false;
-    return "ontouchstart" in window || navigator.maxTouchPoints > 0;
+    return !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   });
   const { navigateWithTransition } = useTransitionContext();
 
@@ -102,16 +102,24 @@ const ProjectList = () => {
     let unsubscribe = () => {};
     let skewReset = null;
     if (listWrapRef.current && !isTouchDevice && !prefersReducedMotion()) {
-      const skewTo = gsap.quickTo(listWrapRef.current, "skewY", {
-        duration: 0.35,
-        ease: "power3.out",
-      });
+      const skewTargets = listWrapRef.current.querySelectorAll(
+        ".project-skew-target"
+      );
+      const skewSetters = Array.from(skewTargets).map((el) =>
+        gsap.quickTo(el, "skewY", {
+          duration: 0.35,
+          ease: "power3.out",
+        })
+      );
 
       unsubscribe = subscribeScrollState(({ velocity }) => {
         const clamped = gsap.utils.clamp(-1.4, 1.4, velocity * 0.045);
-        skewTo(clamped);
+        skewSetters.forEach((setSkew) => setSkew(clamped));
         clearTimeout(skewReset);
-        skewReset = setTimeout(() => skewTo(0), 100);
+        skewReset = setTimeout(
+          () => skewSetters.forEach((setSkew) => setSkew(0)),
+          100
+        );
       });
     }
 
@@ -218,7 +226,6 @@ const ProjectList = () => {
           className="project-hover-card hidden md:block"
         >
           <ProjectPreviewCard
-            key={activeProject.id}
             project={activeProject}
             velocityRef={rippleVelRef}
             isActive={hoveredIndex !== null}
@@ -241,18 +248,27 @@ const ProjectList = () => {
               key={project.id}
               onMouseEnter={(e) => handleRowEnter(index, e)}
               onMouseMove={handleRowMove}
+              onClick={(e) => {
+                if (e.target.closest("a, button")) return;
+                soundEngine.playTick();
+                navigateWithTransition(`/projects/${project.id}`);
+              }}
               className="project-row group relative w-full border-t border-white/20 last:border-b py-10 sm:py-14 md:py-20"
             >
-              <a
-                href={project.links.live}
-                target="_blank"
-                rel="noopener noreferrer"
+              <div
                 className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-1 md:px-4 transition-opacity duration-300 ${
                   isDimmed ? "md:opacity-35" : "opacity-100"
                 }`}
-                data-cursor-label="VIEW ↗"
               >
-                <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playTick();
+                    navigateWithTransition(`/projects/${project.id}`);
+                  }}
+                  className="project-skew-target w-full md:w-auto text-left focus-visible:outline-none focus-visible:underline underline-offset-4"
+                  data-cursor-label="CASE STUDY"
+                >
                   <div className="flex items-center gap-5">
                     <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl uppercase font-bold tracking-tighter text-[#a3a3a3] group-hover:text-white md:group-hover:translate-x-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
                       {project.title}
@@ -267,18 +283,51 @@ const ProjectList = () => {
                   <p className="mt-2 sm:mt-3 text-xs sm:text-sm font-mono uppercase tracking-wider text-white/60 group-hover:text-white/80 md:group-hover:translate-x-4 transition-all duration-300">
                     {project.tagline}
                   </p>
-                </div>
+                </button>
 
-                <div className="flex items-center gap-4 self-end md:self-center">
+                <div className="flex items-center gap-4 self-end md:self-center shrink-0">
                   <span className="text-xs font-mono uppercase text-white/40 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
                     {project.category}
                   </span>
                   <span className="text-sm font-mono text-white/60">
                     {project.year}
                   </span>
-                  <i className="ri-arrow-right-up-line text-lg text-white/50 md:hidden" />
+                  {project.links?.live && (
+                    <a
+                      href={project.links.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open live ${project.title} deployment`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-white/20 text-[10px] font-mono uppercase tracking-widest text-white/70 hover:bg-white hover:text-black hover:border-white transition-colors"
+                      data-cursor-pointer
+                    >
+                      <span>Live</span>
+                      <i className="ri-arrow-right-up-line text-xs" />
+                    </a>
+                  )}
                 </div>
-              </a>
+              </div>
+
+              {/* Mobile Visual Parity Preview Card */}
+              {project.image && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playTick();
+                    navigateWithTransition(`/projects/${project.id}`);
+                  }}
+                  aria-label={`View ${project.title} case study`}
+                  className="mt-5 md:hidden block w-full aspect-[16/10] overflow-hidden border border-white/15 bg-neutral-950"
+                >
+                  <img
+                    src={project.image}
+                    alt={`${project.title} preview`}
+                    className="w-full h-full object-cover grayscale contrast-125"
+                    loading="lazy"
+                  />
+                </button>
+              )}
             </div>
           );
         })}

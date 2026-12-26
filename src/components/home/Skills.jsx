@@ -89,26 +89,13 @@ const SkillStrip = ({
         setHoveredTech(null);
         onDeactivate();
       }}
-      onClick={() => {
+      onClick={(e) => {
+        if (e.target.closest("button, a")) return;
         if (isActive) {
           setHoveredTech(null);
           onDeactivate();
         } else {
           onActivate();
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      aria-expanded={isActive}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          if (isActive) {
-            setHoveredTech(null);
-            onDeactivate();
-          } else {
-            onActivate();
-          }
         }
       }}
       style={{
@@ -159,9 +146,25 @@ const SkillStrip = ({
 
       {/* Main Layout: Rotated Title + Revealed Stack List */}
       <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 mt-4 md:mt-0 md:flex-1">
-        <h3 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl uppercase font-bold tracking-tighter writing-vertical whitespace-nowrap leading-none">
-          {skill.category}
-        </h3>
+        <button
+          type="button"
+          aria-expanded={isActive}
+          aria-label={`${skill.category} stack`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isActive) {
+              setHoveredTech(null);
+              onDeactivate();
+            } else {
+              onActivate();
+            }
+          }}
+          className="text-left focus-visible:outline-none focus-visible:underline underline-offset-4"
+        >
+          <h3 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl uppercase font-bold tracking-tighter writing-vertical whitespace-nowrap leading-none">
+            {skill.category}
+          </h3>
+        </button>
 
         {/* Tech Items (Snap & Reveal + Cross-Link to Projects) */}
         <div
@@ -172,6 +175,36 @@ const SkillStrip = ({
         >
           {skill.technologies.map((tech, techIdx) => {
             const isTechHighlighted = hoveredTech === tech;
+            const matched = getMatchingProjects(tech);
+            const isInteractive = isActive && matched.length > 0;
+
+            if (isInteractive) {
+              return (
+                <button
+                  key={tech}
+                  type="button"
+                  onMouseEnter={() => {
+                    setHoveredTech(tech);
+                    soundEngine.playTick(1160 + techIdx * 85);
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectProject(matched[0].id);
+                  }}
+                  style={{
+                    opacity: prefersReducedMotion() ? 1 : 0,
+                  }}
+                  className={`skill-tech-item text-left font-display text-xl sm:text-2xl lg:text-3xl font-bold uppercase tracking-tight leading-tight whitespace-nowrap transition-transform duration-200 focus-visible:outline-none focus-visible:underline underline-offset-4 ${
+                    isTechHighlighted
+                      ? "translate-x-2 underline underline-offset-4"
+                      : ""
+                  }`}
+                >
+                  {tech}
+                </button>
+              );
+            }
+
             return (
               <span
                 key={tech}
@@ -181,18 +214,13 @@ const SkillStrip = ({
                     soundEngine.playTick(1160 + techIdx * 85);
                   }
                 }}
-                onClick={(e) => {
-                  const matched = getMatchingProjects(tech);
-                  if (matched.length > 0 && isActive) {
-                    e.stopPropagation();
-                    onSelectProject(matched[0].id);
-                  }
-                }}
                 style={{
                   opacity: isActive && prefersReducedMotion() ? 1 : 0,
                 }}
                 className={`skill-tech-item font-display text-xl sm:text-2xl lg:text-3xl font-bold uppercase tracking-tight leading-tight whitespace-nowrap transition-transform duration-200 ${
-                  isTechHighlighted ? "translate-x-2 underline underline-offset-4" : ""
+                  isTechHighlighted
+                    ? "translate-x-2 underline underline-offset-4"
+                    : ""
                 }`}
               >
                 {tech}

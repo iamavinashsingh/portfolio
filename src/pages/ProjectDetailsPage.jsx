@@ -9,6 +9,206 @@ import Button from "../components/common/Button";
 
 const { projects } = portfolioData;
 
+const CabzyDispatchDemo = () => {
+  const [distanceKm, setDistanceKm] = useState(8);
+  const [tier, setTier] = useState("Sedan");
+  const tiers = [
+    { name: "Hatch", rate: 14, etaBase: 3 },
+    { name: "Sedan", rate: 18, etaBase: 4 },
+    { name: "Prime", rate: 24, etaBase: 5 },
+  ];
+  const selected = tiers.find((t) => t.name === tier) || tiers[1];
+  const estimatedFare = 45 + distanceKm * selected.rate;
+  const driverEta = selected.etaBase + Math.round(distanceKm * 0.25);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-[11px] uppercase tracking-widest text-white/55">
+          Interactive Sandbox // Dispatch &amp; Fare Routing Model
+        </span>
+        <span className="font-mono text-[11px] uppercase tracking-widest text-white/80 tabular-nums">
+          ETA {driverEta} MIN · EST. ₹{estimatedFare}
+        </span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+        <div>
+          <label className="flex justify-between font-mono text-[10px] uppercase tracking-widest text-white/55 mb-2">
+            <span>Trip Distance</span>
+            <span className="text-white tabular-nums">{distanceKm} km</span>
+          </label>
+          <input
+            type="range"
+            min={2}
+            max={35}
+            value={distanceKm}
+            onChange={(e) => {
+              soundEngine.playTick(920 + Number(e.target.value) * 10);
+              setDistanceKm(Number(e.target.value));
+            }}
+            className="w-full accent-white"
+          />
+        </div>
+        <div className="flex items-end gap-2">
+          {tiers.map((t) => (
+            <button
+              key={t.name}
+              type="button"
+              onClick={() => {
+                soundEngine.playTick();
+                setTier(t.name);
+              }}
+              className={`flex-1 py-2 rounded-full border font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                tier === t.name
+                  ? "bg-white text-black border-white font-semibold"
+                  : "border-white/20 text-white/70 hover:border-white/60"
+              }`}
+              data-cursor-pointer
+            >
+              {t.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const PrepAceRubricDemo = () => {
+  const [role, setRole] = useState("Frontend React");
+  const prompts = {
+    "Frontend React": {
+      question:
+        "Explain how you prevent unnecessary re-renders when streaming tokens at 30fps in React.",
+      rubric: "Memoized Message Boundary · Batched State · Ref Scrolling",
+      score: "94 / 100",
+    },
+    "GenAI / RAG": {
+      question:
+        "How do you handle chunk overlap and metadata filtering when hybrid-searching technical docs?",
+      rubric: "Semantic + BM25 Fusion · Context Grounding · Citation Guardrails",
+      score: "96 / 100",
+    },
+    "Backend API": {
+      question:
+        "Design an idempotent webhook ingestion queue tolerating transient downstream timeouts.",
+      rubric: "Idempotency Key · Dead-Letter Retry · Backoff Budget",
+      score: "92 / 100",
+    },
+  };
+  const active = prompts[role];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-[11px] uppercase tracking-widest text-white/55">
+          Interactive Sandbox // Adaptive Prompt &amp; Rubric Matrix
+        </span>
+        <span className="font-mono text-[11px] uppercase tracking-widest text-white/80 tabular-nums">
+          BENCHMARK {active.score}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {Object.keys(prompts).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => {
+              soundEngine.playTick();
+              setRole(key);
+            }}
+            className={`px-3.5 py-1.5 rounded-full border font-mono text-[10px] uppercase tracking-wider transition-colors ${
+              role === key
+                ? "bg-white text-black border-white font-semibold"
+                : "border-white/20 text-white/70 hover:border-white/60"
+            }`}
+            data-cursor-pointer
+          >
+            {key}
+          </button>
+        ))}
+      </div>
+      <div className="pt-3 border-t border-white/10 space-y-2">
+        <p className="text-sm text-white/85 leading-relaxed">
+          “{active.question}”
+        </p>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+          Evaluation Signals: {active.rubric}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const OchiMotionDemo = () => {
+  const [curveKey, setCurveKey] = useState("expo");
+  const [atEnd, setAtEnd] = useState(false);
+  const curves = {
+    expo: { label: "Expo Snap", easing: "cubic-bezier(0.16, 1, 0.3, 1)", ms: 720 },
+    whip: { label: "Editorial Whip", easing: "cubic-bezier(0.87, 0, 0.13, 1)", ms: 640 },
+    glide: { label: "Smooth Glide", easing: "cubic-bezier(0.22, 1, 0.36, 1)", ms: 900 },
+  };
+  const current = curves[curveKey];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-[11px] uppercase tracking-widest text-white/55">
+          Interactive Sandbox // Motion Curve Choreography
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-white/65">
+          {current.easing} · {current.ms}ms
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {Object.entries(curves).map(([k, val]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => {
+              soundEngine.playTick();
+              setCurveKey(k);
+              setAtEnd((prev) => !prev);
+            }}
+            className={`px-3.5 py-1.5 rounded-full border font-mono text-[10px] uppercase tracking-wider transition-colors ${
+              curveKey === k
+                ? "bg-white text-black border-white font-semibold"
+                : "border-white/20 text-white/70 hover:border-white/60"
+            }`}
+            data-cursor-pointer
+          >
+            {val.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playTick();
+            setAtEnd((prev) => !prev);
+          }}
+          className="px-3.5 py-1.5 rounded-full border border-white/20 font-mono text-[10px] uppercase tracking-wider text-white/65 hover:border-white hover:text-white transition-colors"
+          data-cursor-pointer
+        >
+          Trigger →
+        </button>
+      </div>
+      <div className="relative h-10 bg-black border border-white/15 overflow-hidden flex items-center">
+        <div
+          style={{
+            left: atEnd ? "calc(100% - 76px)" : "12px",
+            transitionProperty: "left",
+            transitionDuration: `${current.ms}ms`,
+            transitionTimingFunction: current.easing,
+          }}
+          className="absolute h-5 w-16 bg-white flex items-center justify-center font-mono text-[9px] font-bold text-black uppercase"
+        >
+          KEYFRAME
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const ProjectVisual = ({ project }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -147,9 +347,19 @@ const ProjectDetailsPage = () => {
         {/* Visual Showcase Stage with Spotlight Sheen */}
         <div
           onMouseMove={handleSpotlightMove}
-          className="spotlight-card detail-reveal mt-12 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/15 bg-neutral-950"
+          className="spotlight-card detail-reveal mt-12 aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/15 bg-neutral-950"
         >
           <ProjectVisual key={project.id} project={project} />
+        </div>
+
+        {/* Interactive Case Study Sandbox */}
+        <div
+          onMouseMove={handleSpotlightMove}
+          className="spotlight-card detail-reveal mt-8 border border-white/15 bg-neutral-950/75 p-6 sm:p-8"
+        >
+          {project.id === "proj-1" && <CabzyDispatchDemo />}
+          {project.id === "proj-2" && <PrepAceRubricDemo />}
+          {project.id === "proj-3" && <OchiMotionDemo />}
         </div>
 
         {/* Architectural Breakdown: Challenge -> Stack Decision -> Outcome */}

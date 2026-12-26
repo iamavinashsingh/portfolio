@@ -26,11 +26,36 @@ export function TransitionProvider({ children }) {
     return prefersReducedMotion();
   });
 
+  const [preloaderRun, setPreloaderRun] = useState(() => {
+    if (typeof window === "undefined") {
+      return { runId: 0, durationMs: 2100 };
+    }
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("as_preloader_seen") === "1";
+    } catch {
+      seen = false;
+    }
+    return {
+      runId: 0,
+      durationMs: seen ? 700 : 2100,
+    };
+  });
+
   const markPreloaderDone = useCallback(() => {
     setIsPreloaderDone(true);
     requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });
+  }, []);
+
+  const replayPreloader = useCallback(() => {
+    if (prefersReducedMotion()) return;
+    setIsPreloaderDone(false);
+    setPreloaderRun((prev) => ({
+      runId: prev.runId + 1,
+      durationMs: 2100,
+    }));
   }, []);
 
   /**
@@ -76,12 +101,14 @@ export function TransitionProvider({ children }) {
 
       const curtain = curtainRef.current;
       const stairs = curtain.querySelectorAll(".transition-stair");
+      const stage = document.querySelector("[data-transition-stage]");
 
-      // Exact same 8-column cover (0.66s) -> switch (0.10s) -> unveil (0.68s) = 1.44s
+      // Exact same 8-column cover -> switch -> unveil synchronized with subtle stage fade
       const tl = gsap.timeline({
         onComplete: () => {
           gsap.set(curtain, { display: "none" });
           gsap.set(stairs, { yPercent: -100 });
+          if (stage) gsap.set(stage, { clearProps: "opacity" });
           isTransitioningRef.current = false;
           ScrollTrigger.refresh();
         },
@@ -91,11 +118,30 @@ export function TransitionProvider({ children }) {
         .set(stairs, { yPercent: -100 })
         .add(() => soundEngine.playSweep())
         .to(stairs, STAIR_COVER_TWEEN)
+        .to(
+          stage,
+          {
+            opacity: 0.72,
+            duration: 0.45,
+            ease: "power2.in",
+          },
+          "<"
+        )
         .add(() => {
           performJump();
-        }, "+=0.1")
+          if (stage) gsap.set(stage, { opacity: 0.78 });
+        }, "+=0.08")
         .add(() => soundEngine.playSweep())
-        .to(stairs, STAIR_UNVEIL_TWEEN);
+        .to(stairs, STAIR_UNVEIL_TWEEN)
+        .to(
+          stage,
+          {
+            opacity: 1,
+            duration: 0.56,
+            ease: "power3.out",
+          },
+          "<0.06"
+        );
     },
     [location.pathname, navigate]
   );
@@ -105,6 +151,8 @@ export function TransitionProvider({ children }) {
       value={{
         isPreloaderDone,
         markPreloaderDone,
+        preloaderRun,
+        replayPreloader,
         navigateWithTransition,
       }}
     >

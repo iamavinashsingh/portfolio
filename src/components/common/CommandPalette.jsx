@@ -98,10 +98,7 @@ function getAssistantReply(query) {
     };
   }
 
-  return {
-    tag: "PORTFOLIO QUERY",
-    answer: `Try jumping to Projects, Skills, Experience, or Contact Space — or ask about "Gemini", "Blink Tech", "NHAI", "CABZY", or "stack".`,
-  };
+  return null;
 }
 
 const CommandPalette = () => {
@@ -113,7 +110,7 @@ const CommandPalette = () => {
     isXray,
     toggleXray,
   } = useAppState();
-  const { navigateWithTransition } = useTransitionContext();
+  const { navigateWithTransition, replayPreloader } = useTransitionContext();
 
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -230,23 +227,32 @@ const CommandPalette = () => {
       {
         id: "toggle-xray",
         label: `Blueprint X-Ray: ${isXray ? "Disable" : "Enable"}`,
-        hint: "Space",
+        hint: "Hold X",
         category: "System",
         keywords: "blueprint xray wireframe inspect grid",
         run: () => {
           toggleXray();
         },
       },
+      {
+        id: "replay-intro",
+        label: "Replay Rocket Launch Intro",
+        hint: "Intro",
+        category: "System",
+        keywords: "replay rocket preloader intro animation launch",
+        run: () => {
+          closePalette();
+          replayPreloader();
+        },
+      },
     ];
 
-    const q = query.trim().toLowerCase();
-    if (!q) return base;
-    const filtered = base.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q) ||
-        item.keywords.toLowerCase().includes(q)
-    );
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return base;
+    const filtered = base.filter((item) => {
+      const haystack = `${item.label} ${item.category} ${item.keywords}`.toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    });
     return filtered.length > 0 ? filtered : base.slice(0, 4);
   }, [
     query,
@@ -256,6 +262,7 @@ const CommandPalette = () => {
     toggleSound,
     isXray,
     toggleXray,
+    replayPreloader,
     copiedNotice,
     handleCopyEmail,
   ]);
@@ -318,7 +325,7 @@ const CommandPalette = () => {
           </button>
         </div>
 
-        {/* Instant Portfolio AI / Knowledge Response */}
+        {/* Instant Portfolio Fact Lookup */}
         {reply && (
           <div className="px-5 py-4 bg-white/[0.04] border-b border-white/15">
             <div className="flex items-center gap-2 mb-1.5">
@@ -380,7 +387,7 @@ const CommandPalette = () => {
         {/* Bottom Shortcut Guide */}
         <div className="px-5 py-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-widest text-white/40">
           <span>↑↓ Navigate • ↵ Execute</span>
-          <span>Hold Space for X-Ray • ⌘K Toggle</span>
+          <span>Hold X for X-Ray • ⌘K Toggle</span>
         </div>
       </div>
     </div>

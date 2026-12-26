@@ -53,12 +53,12 @@ const Timeline = () => {
 
         tl.fromTo(
           row,
-          { opacity: 0.25 },
+          { opacity: 0.55 },
           { opacity: 1, duration: 0.45, ease: "none" }
         );
 
         if (!isLast) {
-          tl.to(row, { opacity: 0.45, duration: 0.35, ease: "none" }, "+=0.25");
+          tl.to(row, { opacity: 0.65, duration: 0.35, ease: "none" }, "+=0.25");
         }
 
         if (yearEl && detailEl) {
@@ -146,17 +146,11 @@ const Timeline = () => {
           return (
             <div
               key={exp.id}
-              onClick={() => toggleExpand(exp.id)}
-              role="button"
-              tabIndex={0}
-              aria-expanded={isExpanded}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  toggleExpand(exp.id);
-                }
+              onClick={(e) => {
+                if (e.target.closest("button, a")) return;
+                toggleExpand(exp.id);
               }}
-              className="timeline-row group relative grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-16 mb-20 md:mb-28 last:mb-0 pl-10 md:pl-0 focus:outline-none"
+              className="timeline-row group relative grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-16 mb-20 md:mb-28 last:mb-0 pl-10 md:pl-0"
               data-cursor-pointer
             >
               {/* Center Dot */}
@@ -198,10 +192,18 @@ const Timeline = () => {
                 {/* Expandable Impact Drawer */}
                 {exp.highlights?.length > 0 && (
                   <div className="mt-4 max-w-sm w-full">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest text-white/45 group-hover:text-white/80 transition-colors">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleExpand(exp.id);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest text-white/50 group-hover:text-white/85 focus-visible:text-white focus-visible:outline-none focus-visible:underline underline-offset-4 transition-colors"
+                    >
                       <span>{isExpanded ? "Hide Impact" : "Impact Notes"}</span>
                       <span>{isExpanded ? "−" : "+"}</span>
-                    </span>
+                    </button>
 
                     {isExpanded && (
                       <ul

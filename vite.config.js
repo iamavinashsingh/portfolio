@@ -10,7 +10,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           "vendor-react": ["react", "react-dom", "react-router-dom"],
-          "vendor-animation": ["gsap", "@gsap/react", "framer-motion"],
+          "vendor-animation": ["gsap"],
           "vendor-scroll": ["lenis"],
         },
       },

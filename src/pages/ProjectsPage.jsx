@@ -31,7 +31,7 @@ const ArchiveCardVisual = ({ project }) => {
       <img
         src={project.image}
         alt={project.title}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        className="w-full h-full object-cover grayscale-[45%] contrast-[1.06] group-hover:grayscale-0 group-hover:scale-105 transition-[transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
         loading="lazy"
         onError={() => setImgFailed(true)}
       />

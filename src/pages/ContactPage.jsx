@@ -48,12 +48,14 @@ const ContactPage = () => {
 
   const coordRef = useRef(null);
   const arenaRef = useRef(null);
+  const dockRef = useRef(null);
   const pillRefs = useRef([]);
 
   const [gameMode, setGameMode] = useState("asteroids"); // asteroids | slingshot
   const [stats, setStats] = useState({ score: 0, cleared: 0, orbitCount: 0 });
   const [zeroG, setZeroG] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [briefCopied, setBriefCopied] = useState(false);
   const [launchCount, setLaunchCount] = useState(0);
   const [hitNotice, setHitNotice] = useState(null);
 
@@ -97,11 +99,11 @@ const ContactPage = () => {
     });
   }, []);
 
-  // Wide Open-Arena Zero-G Floating Contact Pills with Gravity Pull
+  // Dedicated Dock Zero-G Floating Contact Pills (isolated from shooter canvas)
   useEffect(() => {
-    const arena = arenaRef.current;
+    const dock = dockRef.current;
     const pills = pillRefs.current.filter(Boolean);
-    if (!arena || !pills.length) return;
+    if (!dock || !pills.length) return;
 
     if (!zeroG || prefersReducedMotion()) {
       pills.forEach((el) => {
@@ -120,10 +122,10 @@ const ContactPage = () => {
       el,
       x: 0,
       y: 0,
-      vx: (i % 2 === 0 ? 1 : -1) * (0.45 + Math.random() * 0.5),
-      vy: (Math.random() - 0.5) * 0.7,
+      vx: (i % 2 === 0 ? 1 : -1) * (0.25 + Math.random() * 0.3),
+      vy: (Math.random() - 0.5) * 0.35,
       rot: 0,
-      vrot: (Math.random() - 0.5) * 0.25,
+      vrot: (Math.random() - 0.5) * 0.14,
     }));
 
     let pointer = { x: -9999, y: -9999 };
@@ -134,9 +136,9 @@ const ContactPage = () => {
 
     let rafId = null;
     const step = () => {
-      const rect = arena.getBoundingClientRect();
-      const maxX = Math.max(40, rect.width * 0.16);
-      const maxY = 38;
+      const rect = dock.getBoundingClientRect();
+      const maxX = Math.max(12, Math.min(26, rect.width * 0.03));
+      const maxY = 7;
 
       bodies.forEach((b) => {
         const elRect = b.el.getBoundingClientRect();
@@ -146,14 +148,14 @@ const ContactPage = () => {
         const dx = pointer.x - cx;
         const dy = pointer.y - cy;
         const dist = Math.hypot(dx, dy);
-        if (dist < 160 && dist > 18) {
-          b.vx += (dx / dist) * 0.14;
-          b.vy += (dy / dist) * 0.14;
+        if (dist < 130 && dist > 16) {
+          b.vx += (dx / dist) * 0.08;
+          b.vy += (dy / dist) * 0.08;
         }
 
         b.x += b.vx;
         b.y += b.vy;
-        b.rot = gsap.utils.clamp(-8, 8, b.rot + b.vrot);
+        b.rot = gsap.utils.clamp(-4, 4, b.rot + b.vrot);
 
         if (b.x > maxX || b.x < -maxX) b.vx *= -0.88;
         if (b.y > maxY || b.y < -maxY) b.vy *= -0.88;
@@ -177,6 +179,26 @@ const ContactPage = () => {
     };
   }, [zeroG]);
 
+  const buildMailtoHref = () => {
+    const subject = `[${formState.scope}] Inquiry from ${formState.name}`;
+    const body = `Name: ${formState.name}\nReply Email: ${formState.email}\nScope: ${formState.scope}\n\n${formState.message || "(No message body provided)"}`;
+    return `mailto:${personalInfo.contact.emailLabel}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const buildPlainBrief = () =>
+    `To: ${personalInfo.contact.emailLabel}\nSubject: [${formState.scope}] Inquiry from ${formState.name}\nFrom: ${formState.name} <${formState.email}>\nScope: ${formState.scope}\n\n${formState.message || "(No message body provided)"}`;
+
+  const handleCopyBrief = async () => {
+    try {
+      await navigator.clipboard.writeText(buildPlainBrief());
+      setBriefCopied(true);
+      soundEngine.playPing(840);
+      setTimeout(() => setBriefCopied(false), 2200);
+    } catch {
+      // ignore clipboard errors when blocked
+    }
+  };
+
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(personalInfo.contact.emailLabel);
@@ -188,12 +210,22 @@ const ContactPage = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formState.name.trim() || !formState.email.trim()) return;
+
     setLaunchCount((c) => c + 1);
+    soundEngine.playRocketLaunch(1.0);
+
+    try {
+      await navigator.clipboard?.writeText(buildPlainBrief());
+      setBriefCopied(true);
+    } catch {
+      setBriefCopied(false);
+    }
+
+    window.location.assign(buildMailtoHref());
     setLaunchPhase("sent");
-    soundEngine.playRocketLaunch(1.2);
   };
 
   const scopeOptions = [
@@ -281,125 +313,136 @@ const ContactPage = () => {
 
       {/* Main Split Stage */}
       <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Open Playable Space Arena */}
-        <div
-          ref={arenaRef}
-          className="lg:col-span-7 xl:col-span-8 relative min-h-[54vh] lg:min-h-[68vh] border border-white/15 bg-black/50 overflow-hidden flex flex-col justify-between p-5 sm:p-6"
-        >
-          <SpaceArenaCanvas
-            mode={gameMode}
-            socials={SOCIAL_TARGETS}
-            onStatsChange={setStats}
-            onSocialHit={handleSocialHit}
-            coordRef={coordRef}
-            launchSignalCount={launchCount}
-          />
+        {/* Left Column: Playable Space Arena + Dedicated Direct Channels Dock */}
+        <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+          {/* Open Playable Space Arena */}
+          <div
+            ref={arenaRef}
+            className="relative flex-1 min-h-[46vh] lg:min-h-[58vh] border border-white/15 bg-black/50 overflow-hidden flex flex-col justify-between p-5 sm:p-6"
+          >
+            <SpaceArenaCanvas
+              mode={gameMode}
+              socials={SOCIAL_TARGETS}
+              onStatsChange={setStats}
+              onSocialHit={handleSocialHit}
+              coordRef={coordRef}
+              launchSignalCount={launchCount}
+            />
 
-          {/* Top Arena HUD */}
-          <div className="relative z-10 flex flex-wrap items-start justify-between gap-4 pointer-events-none select-none">
-            <div>
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-white/80">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                <span>
-                  {gameMode === "asteroids"
-                    ? "Armed Spaceship // Shoot Social Asteroids"
-                    : "Black-Hole Gravity // Live"}
+            {/* Top Arena HUD */}
+            <div className="relative z-10 flex flex-wrap items-start justify-between gap-4 pointer-events-none select-none">
+              <div>
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-white/80">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                  <span>
+                    {gameMode === "asteroids"
+                      ? "Armed Spaceship // Shoot Social Asteroids"
+                      : "Black-Hole Gravity // Live"}
+                  </span>
                 </span>
-              </span>
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-white/50">
-                {gameMode === "asteroids"
-                  ? "Click / tap or press F to fire missiles • Hit TWITTER, GITHUB, EMAIL, LINKEDIN to launch links"
-                  : "Sweep cursor near white orbs to pull into black-hole orbit • Click for gravity pulse"}
-              </p>
-            </div>
-
-            <div className="text-right font-mono text-xs uppercase tracking-widest">
-              <div className="text-white font-semibold tabular-nums">
-                SCORE: {String(stats.score).padStart(4, "0")}
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-white/50">
+                  {gameMode === "asteroids"
+                    ? "Click / tap or press F to fire missiles • Hit TWITTER, GITHUB, EMAIL, LINKEDIN to launch links"
+                    : "Sweep cursor near white orbs to pull into black-hole orbit • Click for gravity pulse"}
+                </p>
               </div>
-              <div className="text-[10px] text-white/55 mt-0.5 tabular-nums">
-                {gameMode === "asteroids"
-                  ? `CLEARED: ${stats.cleared}`
-                  : `ORBITING: ${stats.orbitCount}`}
+
+              <div className="text-right font-mono text-xs uppercase tracking-widest">
+                <div className="text-white font-semibold tabular-nums">
+                  SCORE: {String(stats.score).padStart(4, "0")}
+                </div>
+                <div className="text-[10px] text-white/55 mt-0.5 tabular-nums">
+                  {gameMode === "asteroids"
+                    ? `CLEARED: ${stats.cleared}`
+                    : `ORBITING: ${stats.orbitCount}`}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Center-Top Social Asteroid Hit Toast (Popup-blocker safe fallback) */}
-          {hitNotice && (
-            <div className="relative z-20 self-start my-auto">
-              <a
-                href={hitNotice.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-4 py-2 bg-white text-black font-mono text-[11px] font-bold uppercase tracking-widest shadow-xl hover:bg-neutral-200 transition-colors"
-                data-cursor-pointer
-              >
-                <span>{hitNotice.message}</span>
-                <i className="ri-arrow-right-up-line text-sm" />
-              </a>
-            </div>
-          )}
-
-          {/* Floating Zero-G Contact Pills along Open Arena Base */}
-          <div className="relative z-10 pt-4">
-            {unlockedPriority && (
-              <div className="mb-3 inline-flex items-center gap-2 px-3 py-1 bg-white text-black font-mono text-[10px] font-bold uppercase tracking-widest">
-                <span>✓ Priority Frequency Unlocked in Form</span>
+            {/* Center-Top Social Asteroid Hit Toast (Popup-blocker safe fallback) */}
+            {hitNotice && (
+              <div className="relative z-20 self-start my-auto">
+                <a
+                  href={hitNotice.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 px-4 py-2 bg-white text-black font-mono text-[11px] font-bold uppercase tracking-widest shadow-xl hover:bg-neutral-200 transition-colors"
+                  data-cursor-pointer
+                >
+                  <span>{hitNotice.message}</span>
+                  <i className="ri-arrow-right-up-line text-sm" />
+                </a>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <button
-                ref={(el) => {
-                  pillRefs.current[0] = el;
-                }}
-                type="button"
-                onClick={handleCopyEmail}
-                className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
-                data-cursor-label={copied ? "COPIED ✓" : "COPY"}
-              >
-                {copied ? "Copied ✓" : personalInfo.contact.emailLabel}
-              </button>
+            {unlockedPriority && (
+              <div className="relative z-10 self-start inline-flex items-center gap-2 px-3 py-1 bg-white text-black font-mono text-[10px] font-bold uppercase tracking-widest">
+                <span>✓ Priority Frequency Unlocked in Form</span>
+              </div>
+            )}
+          </div>
 
-              <a
-                ref={(el) => {
-                  pillRefs.current[1] = el;
-                }}
-                href={personalInfo.contact.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
-                data-cursor-pointer
-              >
-                LinkedIn ↗
-              </a>
+          {/* Dedicated Direct Channels Dock (Zero-G contained cleanly outside canvas shooter zone) */}
+          <div
+            ref={dockRef}
+            className="relative border border-white/15 bg-neutral-950/80 px-4 py-3.5 sm:px-5 sm:py-4 overflow-hidden"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-white/45 shrink-0">
+                Direct Channels
+              </span>
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <button
+                  ref={(el) => {
+                    pillRefs.current[0] = el;
+                  }}
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
+                  data-cursor-label={copied ? "COPIED ✓" : "COPY"}
+                >
+                  {copied ? "Copied ✓" : personalInfo.contact.emailLabel}
+                </button>
 
-              <a
-                ref={(el) => {
-                  pillRefs.current[2] = el;
-                }}
-                href={personalInfo.contact.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
-                data-cursor-pointer
-              >
-                GitHub ↗
-              </a>
+                <a
+                  ref={(el) => {
+                    pillRefs.current[1] = el;
+                  }}
+                  href={personalInfo.contact.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
+                  data-cursor-pointer
+                >
+                  LinkedIn ↗
+                </a>
 
-              <a
-                ref={(el) => {
-                  pillRefs.current[3] = el;
-                }}
-                href={personalInfo.contact.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
-                data-cursor-pointer
-              >
-                X ↗
-              </a>
+                <a
+                  ref={(el) => {
+                    pillRefs.current[2] = el;
+                  }}
+                  href={personalInfo.contact.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
+                  data-cursor-pointer
+                >
+                  GitHub ↗
+                </a>
+
+                <a
+                  ref={(el) => {
+                    pillRefs.current[3] = el;
+                  }}
+                  href={personalInfo.contact.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-full border border-white/30 bg-black/85 text-xs font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-colors will-change-transform"
+                  data-cursor-pointer
+                >
+                  X ↗
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -409,30 +452,39 @@ const ContactPage = () => {
           {launchPhase === "sent" ? (
             <div className="my-auto py-8 flex flex-col items-start">
               <span className="font-mono text-[11px] uppercase tracking-widest text-white/55 mb-3">
-                Beacon Launched // 200 OK
+                Direct Mail Prepared // {briefCopied ? "Brief Copied ✓" : "Ready"}
               </span>
               <h2 className="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight leading-none text-white">
-                Signal Received
+                Mail Client Triggered
               </h2>
               <p className="mt-4 text-sm text-white/75 leading-relaxed">
-                Thanks, {formState.name}. Your brief for{" "}
-                <strong className="text-white">{formState.scope}</strong> fired
-                into orbit. Open your mail client below to send directly as well.
+                Thanks, {formState.name}. Your default email app opened
+                addressed to{" "}
+                <strong className="text-white">
+                  {personalInfo.contact.emailLabel}
+                </strong>{" "}
+                for your <strong className="text-white">{formState.scope}</strong>{" "}
+                inquiry
+                {briefCopied ? ", and the brief is copied to your clipboard." : "."}
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button
                   label="Open Mail App"
-                  href={`mailto:${personalInfo.contact.emailLabel}?subject=${encodeURIComponent(
-                    `[${formState.scope}] Inquiry from ${formState.name}`
-                  )}&body=${encodeURIComponent(formState.message)}`}
+                  href={buildMailtoHref()}
                   variant="filled"
                   icon={<i className="ri-arrow-right-up-line text-sm" />}
+                />
+                <Button
+                  label={briefCopied ? "Copied ✓" : "Copy Brief"}
+                  onClick={handleCopyBrief}
+                  variant="outline"
                 />
                 <Button
                   label="Reset"
                   onClick={() => {
                     setLaunchPhase("idle");
+                    setBriefCopied(false);
                     setFormState({
                       name: "",
                       email: "",

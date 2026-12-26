@@ -15,6 +15,8 @@ const CustomCursor = () => {
     const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
     if (isTouch || !hasFinePointer || prefersReducedMotion()) return;
 
+    document.documentElement.classList.add("has-custom-cursor");
+
     gsap.set(cursor, {
       xPercent: -50,
       yPercent: -50,
@@ -90,8 +92,8 @@ const CustomCursor = () => {
           ease: "power3.out",
           overwrite: "auto",
         });
-        scaleXTo(2.15);
-        scaleYTo(2.15);
+        scaleXTo(1.55);
+        scaleYTo(1.55);
       } else {
         labelEl.textContent = "";
         cursor.style.mixBlendMode = "difference";
@@ -180,6 +182,7 @@ const CustomCursor = () => {
     document.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
+      document.documentElement.classList.remove("has-custom-cursor");
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("click", handleClick);
       document.removeEventListener("mouseleave", handleMouseLeave);

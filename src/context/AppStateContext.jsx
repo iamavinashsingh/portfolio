@@ -71,7 +71,7 @@ export function AppStateProvider({ children }) {
     return () => window.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K for Command Palette, hold Space for Blueprint X-Ray
+  // Global keyboard shortcuts: Cmd/Ctrl+K for Command Palette, hold X for Blueprint X-Ray
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -87,7 +87,11 @@ export function AppStateProvider({ children }) {
       }
 
       if (
-        e.code === "Space" &&
+        e.code === "KeyX" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.shiftKey &&
         !isPaletteOpen &&
         !isTypingElement(e.target) &&
         !e.repeat
@@ -98,7 +102,7 @@ export function AppStateProvider({ children }) {
     };
 
     const onKeyUp = (e) => {
-      if (e.code === "Space") {
+      if (e.code === "KeyX") {
         setIsXrayHeld(false);
       }
     };

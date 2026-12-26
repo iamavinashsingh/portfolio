@@ -7,8 +7,8 @@ export const portfolioData = {
     availability: "Available for Freelance",
     workPreference: "Work from Anywhere",
     contact: {
-      email: "mailto:hello@example.com",
-      emailLabel: "hello@example.com",
+      email: "mailto:imavinashsingh2@gmail.com",
+      emailLabel: "imavinashsingh2@gmail.com",
       linkedin: "https://www.linkedin.com/in/imavinashsingh/",
       github: "https://github.com/iamavinashsingh",
       twitter: "https://x.com/AvinasTweets",
@@ -23,7 +23,7 @@ export const portfolioData = {
       marqueeText: "All Projects",
       secondaryText: "Full Stack & AI",
       badge: "01",
-      previewImage: "/images/projects/cabzy.webp",
+      previewImage: "/images/projects/cabzy.jpg",
     },
     {
       label: "Skills",
@@ -31,7 +31,7 @@ export const portfolioData = {
       marqueeText: "Core Capabilities",
       secondaryText: "Frontend to GenAI",
       badge: "02",
-      previewImage: "/images/projects/prepace.webp",
+      previewImage: "/images/projects/crypnew.jpg",
     },
     {
       label: "About Me",
@@ -39,7 +39,7 @@ export const portfolioData = {
       marqueeText: "Behind The Code",
       secondaryText: "Detail & Speed",
       badge: "03",
-      previewImage: "/images/portrait.webp",
+      previewImage: "/images/portrait.jpg",
     },
     {
       label: "Contact",
@@ -75,7 +75,7 @@ export const portfolioData = {
       "When I step away from the terminal, you'll usually find me immersed in story-driven video games, analyzing cricket matches, or out on the field chasing a good game.",
       "My philosophy off-screen carries straight back into code: keep interfaces sharp, stay curious, and build experiences that genuinely bring joy to the people using them.",
     ],
-    portrait: "/images/portrait.webp",
+    portrait: "/images/portrait.jpg",
     resumeLink: "/contact",
   },
 
@@ -149,7 +149,7 @@ export const portfolioData = {
         live: "https://cabzy-taxi-service-frontend.onrender.com",
         github: "https://github.com/iamavinashsingh/cabzy",
       },
-      image: "/images/projects/cabzy.webp",
+      image: "/images/projects/cabzy.jpg",
       video: null,
     },
     {
@@ -171,7 +171,7 @@ export const portfolioData = {
         live: "https://crypnew.vercel.app",
         github: "https://github.com/iamavinashsingh/prepace",
       },
-      image: "/images/projects/prepace.webp",
+      image: "/images/projects/crypnew.jpg",
       video: null,
     },
     {
@@ -193,7 +193,7 @@ export const portfolioData = {
         live: "https://ochi-clone-here.netlify.app/",
         github: "https://github.com/iamavinashsingh/ochi",
       },
-      image: "/images/projects/ochi.webp",
+      image: "/images/projects/ochi.png",
       video: null,
     },
   ],

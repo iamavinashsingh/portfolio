@@ -22,7 +22,10 @@ const Layout = () => {
       <Navbar />
       <NavbarScreen />
 
-      <main className="flex-grow flex flex-col relative w-full z-10">
+      <main
+        data-transition-stage
+        className="flex-grow flex flex-col relative w-full z-10"
+      >
         <Outlet />
       </main>
       <Footer />

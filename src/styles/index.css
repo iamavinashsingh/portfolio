@@ -6,7 +6,7 @@
 /* THEME & DESIGN TOKENS                            */
 /* ------------------------------------------------ */
 @theme {
-  --font-sans: "general-sans", "Inter", sans-serif;
+  --font-sans: "general-sans", system-ui, -apple-system, sans-serif;
   --font-display: "Oswald", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   --color-heading: #a3a3a3;
@@ -65,9 +65,9 @@ body {
   will-change: transform, opacity, width, height;
 }
 
-/* Hide default cursor on desktop pointer devices */
+/* Hide default cursor on desktop pointer devices only when custom cursor is active */
 @media (pointer: fine) {
-  * {
+  html.has-custom-cursor * {
     cursor: none !important;
   }
 }
