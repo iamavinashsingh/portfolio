@@ -8,6 +8,7 @@ import { prefersReducedMotion } from "../../utils/animations";
 import { soundEngine } from "../../utils/sound";
 import RollLink from "../ui/RollLink";
 import KineticHeadline from "../ui/KineticHeadline";
+import Icon from "../ui/Icon";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -244,11 +245,8 @@ const Hero = () => {
               className="scroll-circle"
               data-cursor-pointer
             >
-              <i className="ri-arrow-down-line scroll-arrow-primary" />
-              <i
-                className="ri-arrow-down-line scroll-arrow-clone"
-                aria-hidden="true"
-              />
+              <Icon name="ri-arrow-down-line" className="scroll-arrow-primary" />
+              <Icon name="ri-arrow-down-line" className="scroll-arrow-clone" />
             </button>
             <button
               type="button"
@@ -258,11 +256,8 @@ const Hero = () => {
               className="scroll-circle"
               data-cursor-pointer
             >
-              <i className="ri-arrow-down-line scroll-arrow-primary" />
-              <i
-                className="ri-arrow-down-line scroll-arrow-clone"
-                aria-hidden="true"
-              />
+              <Icon name="ri-arrow-down-line" className="scroll-arrow-primary" />
+              <Icon name="ri-arrow-down-line" className="scroll-arrow-clone" />
             </button>
           </div>
         </div>

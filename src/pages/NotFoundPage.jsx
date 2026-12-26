@@ -1,5 +1,6 @@
 import { useTransitionContext } from "../context/hooks";
 import Button from "../components/common/Button";
+import Icon from "../components/ui/Icon";
 
 const NotFoundPage = () => {
   const { navigateWithTransition } = useTransitionContext();
@@ -20,7 +21,7 @@ const NotFoundPage = () => {
           label="Return Home"
           onClick={() => navigateWithTransition("/")}
           variant="filled"
-          icon={<i className="ri-arrow-left-line text-sm" />}
+          icon={<Icon name="ri-arrow-left-line" className="text-sm" />}
         />
       </div>
     </section>

@@ -5,31 +5,25 @@
 class SoundEngine {
   constructor() {
     this.ctx = null;
-    this.enabled = true;
+    this.enabled = false;
     this.brownBuffer = null;
     this.whiteBuffer = null;
     this.lastWhooshAt = 0;
     this.lastCharAt = 0;
+    this.lastClickAt = 0;
     this.unlockListeners = new Set();
+  }
 
-    if (typeof window !== "undefined") {
-      // Eagerly instantiate context & pre-build noise buffers
-      this.ensureContext();
-
-      const onGesture = () => {
-        const ctx = this.ensureContext();
-        if (ctx && ctx.state === "suspended") {
-          ctx.resume().then(() => {
-            this.notifyUnlock();
-          }).catch(() => {});
-        } else if (ctx && ctx.state === "running") {
-          this.notifyUnlock();
-        }
-      };
-
-      window.addEventListener("pointerdown", onGesture, { passive: true });
-      window.addEventListener("keydown", onGesture, { passive: true });
-      window.addEventListener("touchstart", onGesture, { passive: true });
+  unlock() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => this.notifyUnlock())
+        .catch(() => {});
+    } else if (ctx.state === "running") {
+      this.notifyUnlock();
     }
   }
 
@@ -43,14 +37,13 @@ class SoundEngine {
   }
 
   isRunning() {
-    const ctx = this.ensureContext();
-    return Boolean(ctx && ctx.state === "running");
+    return Boolean(this.ctx && this.ctx.state === "running");
   }
 
   setEnabled(value) {
     this.enabled = Boolean(value);
     if (this.enabled) {
-      this.ensureContext();
+      this.unlock();
     }
   }
 
@@ -152,6 +145,9 @@ class SoundEngine {
   }
 
   playClick() {
+    const perfNow = performance.now();
+    if (perfNow - this.lastClickAt < 55) return;
+    this.lastClickAt = perfNow;
     this.playTick(1420);
   }
 

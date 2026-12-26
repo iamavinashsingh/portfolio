@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../common/Navbar/Navbar";
 import NavbarScreen from "../common/Navbar/NavbarScreen";
 import CommandPalette from "../common/CommandPalette";
@@ -12,9 +12,14 @@ import useTabTitle from "../../hooks/useTabTitle";
 const Layout = () => {
   useLenis();
   useTabTitle();
+  const { pathname } = useLocation();
+
+  const isHome = pathname === "/";
+  const isCompactFooter =
+    pathname === "/about" || pathname === "/contact" || pathname === "/lab";
 
   return (
-    <div className="relative w-full min-h-screen flex flex-col font-sans antialiased">
+    <div className="relative w-full min-h-screen flex flex-col bg-black text-[#f5f5f5] font-sans antialiased">
       <CustomCursor />
       <ScrollProgress />
       <BlueprintOverlay />
@@ -28,12 +33,10 @@ const Layout = () => {
       >
         <Outlet />
       </main>
-      <Footer />
+      <Footer showIndex={isHome} compact={isCompactFooter} />
 
-      {/* Subtle 3% Film-Grain Cinema Print Overlay */}
       <div className="film-grain" aria-hidden="true" />
 
-      {/* Subtle Outer Edge Architectural Lines (Middle line intentionally removed; Timeline owns center spine) */}
       <div className="grid-overlay px-6 md:px-10" aria-hidden="true">
         <div className="grid-line" />
         <div className="grid-line" />

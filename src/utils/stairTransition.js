@@ -5,14 +5,14 @@ export const STAIR_COLUMN_CLASS =
 
 export const STAIR_COVER_TWEEN = {
   yPercent: 0,
-  duration: 0.44,
-  stagger: { amount: 0.22, from: "start" },
+  duration: 0.28,
+  stagger: { amount: 0.14, from: "start" },
   ease: "power3.inOut",
 };
 
 export const STAIR_UNVEIL_TWEEN = {
   yPercent: 100,
-  duration: 0.46,
-  stagger: { amount: 0.22, from: "end" },
+  duration: 0.28,
+  stagger: { amount: 0.14, from: "end" },
   ease: "power3.inOut",
 };

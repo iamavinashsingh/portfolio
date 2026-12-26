@@ -15,8 +15,8 @@ function isTypingElement(target) {
 }
 
 export function AppStateProvider({ children }) {
-  // Enabled by default as requested (respects browser gesture resume automatically)
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  // Opt-in by default so browsers never throw suspended AudioContext warnings
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [isXrayPinned, setIsXrayPinned] = useState(false);
   const [isXrayHeld, setIsXrayHeld] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -32,7 +32,7 @@ export function AppStateProvider({ children }) {
       const next = !prev;
       soundEngine.setEnabled(next);
       if (next) {
-        soundEngine.playPing(760);
+        setTimeout(() => soundEngine.playPing(760), 20);
       }
       return next;
     });
@@ -58,17 +58,6 @@ export function AppStateProvider({ children }) {
   const togglePalette = useCallback(() => {
     setIsPaletteOpen((prev) => !prev);
     soundEngine.playTick();
-  }, []);
-
-  // Global click feedback across interactive links and buttons
-  useEffect(() => {
-    const onPointerDown = (e) => {
-      if (e.target.closest("button, a, [role='button']")) {
-        soundEngine.playClick();
-      }
-    };
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    return () => window.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
   // Global keyboard shortcuts: Cmd/Ctrl+K for Command Palette, hold X for Blueprint X-Ray

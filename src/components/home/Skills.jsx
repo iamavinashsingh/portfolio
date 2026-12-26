@@ -4,6 +4,7 @@ import { portfolioData } from "../../data/portfolioData";
 import { useTransitionContext } from "../../context/hooks";
 import { prefersReducedMotion } from "../../utils/animations";
 import { soundEngine } from "../../utils/sound";
+import Icon from "../ui/Icon";
 
 const { skills, projects } = portfolioData;
 
@@ -132,11 +133,11 @@ const SkillStrip = ({
           {String(index + 1).padStart(2, "0")}
         </span>
         <div className="flex items-center gap-3">
-          <i
-            className={`${skill.icon} text-lg transition-opacity duration-300 ${
+          <Icon
+            name={skill.icon}
+            className={`text-lg transition-opacity duration-300 ${
               isActive ? "opacity-100" : "opacity-40 md:opacity-0"
             }`}
-            aria-hidden="true"
           />
           <span className="md:hidden text-xs font-mono uppercase opacity-60">
             {isActive ? "−" : "+"}
@@ -171,7 +172,7 @@ const SkillStrip = ({
           ref={itemsRef}
           className={`${
             isActive ? "flex" : "hidden md:flex md:pointer-events-none"
-          } flex-col gap-1.5 sm:gap-2 pb-1 md:pb-0 md:absolute md:left-[34%] lg:left-[32%] md:right-6 md:top-1/2 md:-translate-y-1/2`}
+          } flex-col gap-1.5 sm:gap-2 pb-1 md:pb-0 md:absolute md:left-[28%] lg:left-[32%] md:right-6 md:top-1/2 md:-translate-y-1/2`}
         >
           {skill.technologies.map((tech, techIdx) => {
             const isTechHighlighted = hoveredTech === tech;
@@ -187,6 +188,7 @@ const SkillStrip = ({
                     setHoveredTech(tech);
                     soundEngine.playTick(1160 + techIdx * 85);
                   }}
+                  onFocus={() => setHoveredTech(tech)}
                   onClick={(e) => {
                     e.stopPropagation();
                     onSelectProject(matched[0].id);
@@ -230,7 +232,7 @@ const SkillStrip = ({
 
           {/* Cross-Link Footer Line inside Expanded Blade */}
           {isActive && (
-            <div className="mt-4 pt-3 border-t border-black/15 text-[10px] font-mono uppercase tracking-widest text-black/65">
+            <div className="mt-4 pt-3 border-t border-black/15 text-[11px] font-mono uppercase tracking-widest text-black/70">
               {hoveredTech && matchingProjects.length > 0 ? (
                 <span>
                   Used in →{" "}
@@ -282,7 +284,7 @@ const Skills = () => {
             Capabilities &amp; Stack
           </h3>
         </div>
-        <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-white/40">
+        <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-white/60">
           Hover / Tap Blade
         </span>
       </div>

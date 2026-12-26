@@ -7,6 +7,7 @@ const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const ProjectDetailsPage = lazy(() => import("./pages/ProjectDetailsPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
+const LabPage = lazy(() => import("./pages/LabPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Route path="/projects/:id" element={<ProjectDetailsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/lab" element={<LabPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

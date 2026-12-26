@@ -5,7 +5,9 @@ import { portfolioData } from "../data/portfolioData";
 import { useTransitionContext } from "../context/hooks";
 import { prefersReducedMotion } from "../utils/animations";
 import { soundEngine } from "../utils/sound";
+import { handleSpotlightMove } from "../utils/spotlight";
 import Button from "../components/common/Button";
+import Icon from "../components/ui/Icon";
 
 const { projects } = portfolioData;
 
@@ -259,12 +261,6 @@ const ProjectVisual = ({ project }) => {
   );
 };
 
-const handleSpotlightMove = (e) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-};
-
 const ProjectDetailsPage = () => {
   const { id } = useParams();
   const { navigateWithTransition } = useTransitionContext();
@@ -285,7 +281,7 @@ const ProjectDetailsPage = () => {
         y: 32,
         opacity: 0,
         duration: 0.75,
-        delay: 0.35,
+        delay: 0.06,
         stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform,opacity",
@@ -326,7 +322,7 @@ const ProjectDetailsPage = () => {
           className="detail-reveal inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-white/60 hover:text-white transition-colors mb-10"
           data-cursor-pointer
         >
-          <i className="ri-arrow-left-line" />
+          <Icon name="ri-arrow-left-line" />
           <span>Back to Projects</span>
         </button>
 
@@ -412,13 +408,13 @@ const ProjectDetailsPage = () => {
               label="View Live"
               href={project.links.live}
               variant="filled"
-              icon={<i className="ri-arrow-right-up-line text-sm" />}
+              icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
             />
             <Button
               label="Source Code"
               href={project.links.github}
               variant="outline"
-              icon={<i className="ri-github-line text-sm" />}
+              icon={<Icon name="ri-github-line" className="text-sm" />}
             />
           </div>
         </div>
@@ -448,7 +444,7 @@ const ProjectDetailsPage = () => {
               <span>{nextProject.category}</span>
               <span>•</span>
               <span>{nextProject.year}</span>
-              <i className="ri-arrow-right-up-line text-2xl transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+              <Icon name="ri-arrow-right-up-line" className="text-2xl transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
             </div>
           </button>
         </div>

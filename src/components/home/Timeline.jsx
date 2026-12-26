@@ -121,7 +121,7 @@ const Timeline = () => {
             Experience
           </h3>
         </div>
-        <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-white/40">
+        <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-white/60">
           Click Milestone for Impact
         </span>
       </div>

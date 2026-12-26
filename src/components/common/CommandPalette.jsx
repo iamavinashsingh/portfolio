@@ -5,7 +5,7 @@ import { soundEngine } from "../../utils/sound";
 
 const { personalInfo, projects, experience, skills } = portfolioData;
 
-function getAssistantReply(query) {
+function getQuickFact(query) {
   const q = query.trim().toLowerCase();
   if (!q || q.length < 2) return null;
 
@@ -24,6 +24,20 @@ function getAssistantReply(query) {
   }
 
   if (
+    q.includes("gruner") ||
+    q.includes("civil") ||
+    q.includes("billing") ||
+    q.includes("automation") ||
+    q.includes("copilot")
+  ) {
+    return {
+      tag: "EXPERIENCE // GRUNER",
+      answer:
+        "Joined Gruner Renewable Energies (June 1, 2026, onsite Noida). Owned whole-plant billing across Mechanical, Electrical, Civil, and IT using Excel & Copilot automation — 100% accuracy, -20% estimation time, -25% manual errors.",
+    };
+  }
+
+  if (
     q.includes("ai") ||
     q.includes("genai") ||
     q.includes("gemini") ||
@@ -34,15 +48,20 @@ function getAssistantReply(query) {
     return {
       tag: "GENAI & INTERNSHIP",
       answer:
-        "Built GenAI workflows and prompt optimizations as an AI Intern at Blink Tech (2026) to cut operational costs, plus built PrepAce with Gemini API and works across RAG, LangChain, and System Design.",
+        "Completed a paid AI & Full-Stack Internship at Blink Tech (Jun–Nov 2025), optimizing GenAI prompts to cut operational token costs. Works across RAG, LangChain, Gemini API, and System Design.",
     };
   }
 
-  if (q.includes("nhai") || q.includes("hackathon") || q.includes("award")) {
+  if (
+    q.includes("nhai") ||
+    q.includes("hackathon") ||
+    q.includes("award") ||
+    q.includes("unstop")
+  ) {
     return {
-      tag: "HACKATHON WIN",
+      tag: "ACHIEVEMENTS",
       answer:
-        "Ranked Top 200 out of 40,000+ participants in the NHAI Road Safety Hackathon (2025), building AI-driven automated infrastructure and road hazard solutions.",
+        "Ranked Top 200 finalist in the NHAI Road Safety Hackathon (2025) building AI-driven road triage prototypes, and reached Rank #1 on Unstop.",
     };
   }
 
@@ -94,7 +113,7 @@ function getAssistantReply(query) {
   ) {
     return {
       tag: "PROFILE",
-      answer: `${personalInfo.name} is a final-year CS student at HBTU and Full Stack + GenAI developer (${experience[0].role} @ ${experience[0].company}).`,
+      answer: `${personalInfo.name} is a Civil Engineering graduate from HBTU Kanpur (2022–2026, CGPA 7.8) turned Full Stack & GenAI engineer — ${experience[0].company} (2026), ${experience[1].company} Intern (Jun–Nov 2025), and Rank #1 on Unstop.`,
     };
   }
 
@@ -115,7 +134,10 @@ const CommandPalette = () => {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copiedNotice, setCopiedNotice] = useState(false);
+  const dialogRef = useRef(null);
   const inputRef = useRef(null);
+  const optionRefs = useRef([]);
+  const lastFocusedRef = useRef(null);
 
   const handleCopyEmail = useCallback(async () => {
     try {
@@ -128,25 +150,71 @@ const CommandPalette = () => {
     }
   }, []);
 
+  // Focus trap + restore focus on open/close
   useEffect(() => {
     if (isPaletteOpen) {
-      requestAnimationFrame(() => {
+      lastFocusedRef.current = document.activeElement;
+      const focusId = requestAnimationFrame(() => {
         inputRef.current?.focus();
       });
+
+      const handleTrap = (e) => {
+        if (e.key !== "Tab" || !dialogRef.current) return;
+        const focusables = dialogRef.current.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      };
+
+      document.addEventListener("keydown", handleTrap);
+      return () => {
+        cancelAnimationFrame(focusId);
+        document.removeEventListener("keydown", handleTrap);
+      };
+    } else if (lastFocusedRef.current) {
+      const prev = lastFocusedRef.current;
+      lastFocusedRef.current = null;
+      if (typeof prev.focus === "function") prev.focus();
     }
   }, [isPaletteOpen]);
+
+  // Keep keyboard-selected row visible in scroll container
+  useEffect(() => {
+    if (!isPaletteOpen) return;
+    optionRefs.current[selectedIndex]?.scrollIntoView({ block: "nearest" });
+  }, [selectedIndex, isPaletteOpen]);
 
   const actions = useMemo(() => {
     const base = [
       {
         id: "go-contact",
-        label: "Launch Interactive Contact Space",
+        label: "Open Transmission Sheet (Contact)",
         hint: "/contact",
         category: "Navigate",
-        keywords: "contact space game zero-g launch email hire",
+        keywords: "contact email hire role freelance inquiry",
         run: () => {
           closePalette();
           navigateWithTransition("/contact");
+        },
+      },
+      {
+        id: "go-lab",
+        label: "Open Orbit Lab (Space Easter Egg)",
+        hint: "/lab",
+        category: "Navigate",
+        keywords: "lab game asteroids slingshot space play easter egg",
+        run: () => {
+          closePalette();
+          navigateWithTransition("/lab");
         },
       },
       {
@@ -176,7 +244,7 @@ const CommandPalette = () => {
         label: "Jump to Experience Timeline",
         hint: "#experience",
         category: "Section",
-        keywords: "experience blink tech nhai hackathon 2025 2026",
+        keywords: "experience gruner blink tech nhai unstop hackathon 2025 2026",
         run: () => {
           closePalette();
           navigateWithTransition("#experience");
@@ -237,7 +305,7 @@ const CommandPalette = () => {
       },
       {
         id: "replay-intro",
-        label: "Replay Rocket Launch Intro",
+        label: "Replay Monograph Cover Reveal",
         hint: "Intro",
         category: "System",
         keywords: "replay rocket preloader intro animation launch",
@@ -268,7 +336,7 @@ const CommandPalette = () => {
     handleCopyEmail,
   ]);
 
-  const reply = useMemo(() => getAssistantReply(query), [query]);
+  const reply = useMemo(() => getQuickFact(query), [query]);
 
   const handleKeyDown = (e) => {
     if (e.key === "ArrowDown") {
@@ -299,28 +367,30 @@ const CommandPalette = () => {
       onClick={closePalette}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-2xl bg-[#070707] border border-white/25 shadow-2xl overflow-hidden text-white"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        {/* Terminal Input Bar */}
+        {/* Search Input Bar */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-white/15">
-          <span className="font-mono text-xs text-white/45">&gt;_</span>
+          <span className="font-mono text-xs text-white/65">&gt;_</span>
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search portfolio commands and experience"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder='Ask about Avinash (e.g. "Gemini", "NHAI", "stack") or jump...'
-            className="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none"
+            placeholder='Search experience, stack, or jump (e.g. "Gruner", "stack")...'
+            className="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-white/50 focus:outline-none"
           />
           <button
             type="button"
             onClick={closePalette}
-            className="px-2 py-1 border border-white/20 font-mono text-[10px] uppercase text-white/50 hover:text-white hover:border-white/50"
+            className="px-2 py-1 border border-white/25 font-mono text-[11px] uppercase text-white/70 hover:text-white hover:border-white/60"
           >
             ESC
           </button>
@@ -331,7 +401,7 @@ const CommandPalette = () => {
           <div className="px-5 py-4 bg-white/[0.04] border-b border-white/15">
             <div className="flex items-center gap-2 mb-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white" />
-              <span className="font-mono text-[10px] uppercase tracking-widest text-white/55">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-white/70">
                 {reply.tag}
               </span>
             </div>
@@ -348,6 +418,9 @@ const CommandPalette = () => {
             return (
               <li key={action.id}>
                 <button
+                  ref={(el) => {
+                    optionRefs.current[idx] = el;
+                  }}
                   type="button"
                   onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={() => {
@@ -357,13 +430,13 @@ const CommandPalette = () => {
                   className={`w-full px-5 py-3 flex items-center justify-between gap-4 text-left transition-colors ${
                     isSelected
                       ? "bg-white text-black"
-                      : "text-white/80 hover:bg-white/10"
+                      : "text-white/85 hover:bg-white/10"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`font-mono text-[10px] uppercase tracking-widest shrink-0 ${
-                        isSelected ? "text-black/60" : "text-white/40"
+                      className={`font-mono text-[11px] uppercase tracking-widest shrink-0 ${
+                        isSelected ? "text-black/70" : "text-white/60"
                       }`}
                     >
                       {action.category}
@@ -373,8 +446,8 @@ const CommandPalette = () => {
                     </span>
                   </div>
                   <span
-                    className={`font-mono text-[10px] uppercase shrink-0 ${
-                      isSelected ? "text-black/70" : "text-white/45"
+                    className={`font-mono text-[11px] uppercase shrink-0 ${
+                      isSelected ? "text-black/75" : "text-white/60"
                     }`}
                   >
                     {action.hint}
@@ -386,7 +459,7 @@ const CommandPalette = () => {
         </ul>
 
         {/* Bottom Shortcut Guide */}
-        <div className="px-5 py-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-widest text-white/40">
+        <div className="px-5 py-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-widest text-white/60">
           <span>↑↓ Navigate • ↵ Execute</span>
           <span>Hold X for X-Ray • ⌘K Toggle</span>
         </div>

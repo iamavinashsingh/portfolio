@@ -15,6 +15,7 @@ import {
   STAIR_UNVEIL_TWEEN,
 } from "../../../utils/stairTransition";
 import RollLink from "../../ui/RollLink";
+import Icon from "../../ui/Icon";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,10 +56,52 @@ const NavbarScreen = () => {
   const navigate = useNavigate();
 
   const containerRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const lastFocusedRef = useRef(null);
+  const openPaletteAfterCloseRef = useRef(false);
   const tlRef = useRef(null);
   const hasMountedOpenRef = useRef(false);
   const pendingHrefRef = useRef(null);
   const pathnameRef = useRef(location.pathname);
+
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+
+    if (isMenuOpen) {
+      lastFocusedRef.current = document.activeElement;
+      const focusId = requestAnimationFrame(() => closeBtnRef.current?.focus());
+
+      const handleTrap = (e) => {
+        if (e.key !== "Tab") return;
+        const focusables = root.querySelectorAll(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      };
+
+      root.addEventListener("keydown", handleTrap);
+      return () => {
+        cancelAnimationFrame(focusId);
+        root.removeEventListener("keydown", handleTrap);
+      };
+    } else if (lastFocusedRef.current) {
+      const prev = lastFocusedRef.current;
+      lastFocusedRef.current = null;
+      if (typeof prev.focus === "function" && !openPaletteAfterCloseRef.current) {
+        prev.focus();
+      }
+    }
+  }, [isMenuOpen]);
 
   useEffect(() => {
     pathnameRef.current = location.pathname;
@@ -135,6 +178,10 @@ const NavbarScreen = () => {
           onComplete: () => {
             gsap.set(root, { display: "none", pointerEvents: "none" });
             ScrollTrigger.refresh();
+            if (openPaletteAfterCloseRef.current) {
+              openPaletteAfterCloseRef.current = false;
+              openPalette();
+            }
           },
         });
         tlRef.current = tl;
@@ -195,7 +242,7 @@ const NavbarScreen = () => {
     }, containerRef);
 
     return () => ctx.revert();
-  }, [isMenuOpen, navigate]);
+  }, [isMenuOpen, navigate, openPalette]);
 
   const handleNavClick = (href) => {
     pendingHrefRef.current = href;
@@ -235,6 +282,7 @@ const NavbarScreen = () => {
 
         {/* Larger, Darker Minimalist Close Button (X) */}
         <button
+          ref={closeBtnRef}
           type="button"
           onClick={closeMenu}
           aria-label="Close navigation menu"
@@ -299,7 +347,7 @@ const NavbarScreen = () => {
       <div className="menu-chrome relative z-10 px-6 py-5 md:px-10 md:py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-white/10">
         <div className="flex flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-widest text-white/60">
           <span className="inline-flex items-center gap-2">
-            <i className="ri-global-line text-sm" aria-hidden="true" />
+            <Icon name="ri-global-line" className="text-sm" />
             {isMenuOpen && <MenuClock />}
           </span>
           <button
@@ -313,13 +361,13 @@ const NavbarScreen = () => {
           <button
             type="button"
             onClick={() => {
+              openPaletteAfterCloseRef.current = true;
               closeMenu();
-              setTimeout(() => openPalette(), 500);
             }}
-            className="px-2.5 py-1 border border-white/20 text-[10px] hover:border-white hover:text-white transition-colors"
+            className="px-2.5 py-1 border border-white/25 text-[11px] hover:border-white hover:text-white transition-colors"
             data-cursor-pointer
           >
-            ⌘K TERMINAL
+            ⌘K SEARCH
           </button>
         </div>
 

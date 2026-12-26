@@ -9,6 +9,7 @@ import { soundEngine } from "../../utils/sound";
 import RollLink from "../ui/RollLink";
 import RipplePreviewCanvas from "../ui/RipplePreviewCanvas";
 import TrackingEyes from "../ui/TrackingEyes";
+import Icon from "../ui/Icon";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -286,10 +287,10 @@ const ProjectList = () => {
                 </button>
 
                 <div className="flex items-center gap-4 self-end md:self-center shrink-0">
-                  <span className="text-xs font-mono uppercase text-white/40 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+                  <span className="text-xs font-mono uppercase text-white/65 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
                     {project.category}
                   </span>
-                  <span className="text-sm font-mono text-white/60">
+                  <span className="text-sm font-mono text-white/70">
                     {project.year}
                   </span>
                   {project.links?.live && (
@@ -303,7 +304,7 @@ const ProjectList = () => {
                       data-cursor-pointer
                     >
                       <span>Live</span>
-                      <i className="ri-arrow-right-up-line text-xs" />
+                      <Icon name="ri-arrow-right-up-line" className="text-xs" />
                     </a>
                   )}
                 </div>

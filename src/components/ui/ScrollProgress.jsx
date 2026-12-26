@@ -36,7 +36,7 @@ const ScrollProgress = () => {
       </div>
       <span
         ref={labelRef}
-        className="font-mono text-[9px] tracking-widest text-white/60 tabular-nums"
+        className="font-mono text-[11px] tracking-widest text-white/70 tabular-nums"
       >
         00%
       </span>

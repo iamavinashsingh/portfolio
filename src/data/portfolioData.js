@@ -15,7 +15,7 @@ export const portfolioData = {
     },
   },
 
-  // Strictly 4 items in Full-Screen Menu: Projects (/projects), Skills (#skills), About Me (#about), Contact (/contact)
+  // Strictly 4 items in Full-Screen Menu: Projects (/projects), Skills (#skills), About Me (/about), Contact (/contact)
   navLinks: [
     {
       label: "Projects",
@@ -44,8 +44,8 @@ export const portfolioData = {
     {
       label: "Contact",
       href: "/contact",
-      marqueeText: "Interactive Space",
-      secondaryText: "Launch Signal",
+      marqueeText: "Direct Sheet",
+      secondaryText: "Get In Touch",
       badge: "04",
       previewImage: null,
     },
@@ -56,7 +56,7 @@ export const portfolioData = {
     "GenAI Systems",
     "Interactive Interfaces",
     "Based in India",
-    "Available for Freelance",
+    "React · Node.js · LangChain",
   ],
 
   about: {
@@ -68,8 +68,8 @@ export const portfolioData = {
       highlight2: "performance",
     },
     engineerParagraphs: [
-      "I'm Avinash, a final-year CS & engineering builder at HBTU who bridges design precision with scalable full-stack architecture. I love turning complex problems into fast, tactile digital products.",
-      "Across MERN stacks, Next.js interfaces, and Gemini/LangChain GenAI pipelines, my focus is simple: write clean software that performs effortlessly and feels inevitable.",
+      "I'm Avinash, a Civil Engineering graduate from HBTU Kanpur (2022–2026) turned Full Stack & GenAI engineer. From learning MERN on a 3 GB Core 2 Duo to reaching Unstop Rank #1, I focus on turning constrained problems into fast, reliable software.",
+      "Across React, Next.js, Node.js, and Gemini/LangChain pipelines, I pair real-world plant automation discipline from Gruner Renewable Energies with clean, maintainable architecture.",
     ],
     offClockParagraphs: [
       "When I step away from the terminal, you'll usually find me immersed in story-driven video games, analyzing cricket matches, or out on the field chasing a good game.",
@@ -106,25 +106,37 @@ export const portfolioData = {
     {
       id: "exp-1",
       year: "2026",
-      role: "AI Intern",
-      company: "Blink Tech",
+      role: "Plant Billing & Automation",
+      company: "Gruner Renewable Energies",
       description:
-        "Integrated technical features into web applications and optimized GenAI prompts to significantly reduce operational costs.",
+        "Joined June 1, 2026 (Noida, onsite). Owned cross-discipline whole-plant billing across Mechanical, Electrical, Civil, and IT using Excel and Copilot automation.",
       highlights: [
-        "Engineered prompt optimization workflows lowering token overhead across production GenAI features.",
-        "Shipped responsive full-stack web features integrating LLM outputs cleanly into core UX.",
+        "Maintained 100% billing accuracy across Mechanical, Electrical, Civil, and IT workstreams.",
+        "Cut estimation turnaround time by 20% and reduced manual entry errors by 25% through automated templates.",
       ],
     },
     {
       id: "exp-2",
       year: "2025",
-      role: "Hackathon Winner",
-      company: "NHAI Road Safety",
+      role: "AI & Full-Stack Intern",
+      company: "Blink Tech",
       description:
-        "Ranked in the top 200 out of 40,000+ participants, developing AI-driven solutions for automated infrastructure and road maintenance.",
+        "Paid internship (Jun–Nov 2025). Integrated technical features into production web apps and optimized GenAI prompts to cut operational token costs.",
       highlights: [
-        "Top 0.5% finalist nationwide out of 40,000+ competing engineering teams.",
-        "Built computer-vision and AI triage prototypes for automated road hazard detection.",
+        "Engineered prompt optimization workflows lowering token overhead across GenAI features.",
+        "Shipped responsive full-stack web features integrating LLM outputs cleanly into core UX.",
+      ],
+    },
+    {
+      id: "exp-3",
+      year: "2025",
+      role: "NHAI Finalist · Unstop #1",
+      company: "Road Safety Hackathon",
+      description:
+        "Ranked Top 200 finalist in the NHAI Road Safety Hackathon building AI-driven automated infrastructure triage, alongside reaching Rank #1 on Unstop.",
+      highlights: [
+        "Top 200 nationwide finalist developing AI-assisted road hazard detection prototypes.",
+        "Earned Rank #1 on Unstop through consistent problem solving and full-stack engineering.",
       ],
     },
   ],

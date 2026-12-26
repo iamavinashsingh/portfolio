@@ -1,3 +1,5 @@
+import Icon from "./Icon";
+
 /**
  * Kinetic two-layer vertical text roll link/button with optional diagonal arrow dart.
  */
@@ -22,15 +24,12 @@ const RollLink = ({
         </span>
       </span>
       {arrow && (
-        <i
-          className="ri-arrow-right-up-line arrow-icon ml-1.5"
-          aria-hidden="true"
-        />
+        <Icon name="ri-arrow-right-up-line" className="arrow-icon ml-1.5" />
       )}
       {arrowUp && (
-        <i
-          className="ri-arrow-up-line ml-1.5 transition-transform duration-300 group-hover:-translate-y-0.5"
-          aria-hidden="true"
+        <Icon
+          name="ri-arrow-up-line"
+          className="ml-1.5 transition-transform duration-300 group-hover:-translate-y-0.5"
         />
       )}
     </>

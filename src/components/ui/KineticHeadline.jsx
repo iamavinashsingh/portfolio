@@ -5,8 +5,7 @@ import { soundEngine } from "../../utils/sound";
 
 /**
  * Splits display words into individual interactive characters.
- * Nearby letters subtly stretch (scaleY), brighten, repel from the cursor,
- * and play soft tuned hover chimes when swept across.
+ * Caches character centers on enter/resize/scroll to avoid per-mousemove layout thrashing.
  */
 const KineticHeadline = ({
   text,
@@ -31,10 +30,20 @@ const KineticHeadline = ({
     const controllers = chars.map((el, idx) => ({
       el,
       idx,
+      cx: 0,
+      cy: 0,
       xTo: gsap.quickTo(el, "x", { duration: 0.28, ease: "power3.out" }),
       yTo: gsap.quickTo(el, "y", { duration: 0.28, ease: "power3.out" }),
       syTo: gsap.quickTo(el, "scaleY", { duration: 0.28, ease: "power3.out" }),
     }));
+
+    const measure = () => {
+      controllers.forEach((ctrl) => {
+        const rect = ctrl.el.getBoundingClientRect();
+        ctrl.cx = rect.left + rect.width / 2;
+        ctrl.cy = rect.top + rect.height / 2;
+      });
+    };
 
     const radius = 125;
 
@@ -42,10 +51,7 @@ const KineticHeadline = ({
       let closestIdx = -1;
       let closestDist = 9999;
 
-      controllers.forEach(({ el, idx, xTo, yTo, syTo }) => {
-        const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
+      controllers.forEach(({ el, idx, cx, cy, xTo, yTo, syTo }) => {
         const dx = cx - e.clientX;
         const dy = cy - e.clientY;
         const dist = Math.hypot(dx, dy);
@@ -86,12 +92,19 @@ const KineticHeadline = ({
       });
     };
 
+    measure();
+    wrap.addEventListener("mouseenter", measure);
     wrap.addEventListener("mousemove", handleMove, { passive: true });
     wrap.addEventListener("mouseleave", handleLeave);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
 
     return () => {
+      wrap.removeEventListener("mouseenter", measure);
       wrap.removeEventListener("mousemove", handleMove);
       wrap.removeEventListener("mouseleave", handleLeave);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
     };
   }, [baseColor, hoverSound]);
 

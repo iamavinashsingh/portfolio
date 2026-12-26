@@ -2,24 +2,24 @@ import { useEffect, useRef } from "react";
 import { portfolioData } from "../../data/portfolioData";
 import { prefersReducedMotion } from "../../utils/animations";
 
-const CANVAS_W = 640;
-const CANVAS_H = 400;
+const BASE_W = 640;
+const BASE_H = 400;
 const monochromeCache = new Map();
 let preloadedAll = false;
 
 function buildMonochromeSurface(img) {
   const off = document.createElement("canvas");
-  off.width = CANVAS_W;
-  off.height = CANVAS_H;
+  off.width = BASE_W;
+  off.height = BASE_H;
   const octx = off.getContext("2d");
   if (!octx) return img;
 
   octx.fillStyle = "#0a0a0a";
-  octx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+  octx.fillRect(0, 0, BASE_W, BASE_H);
 
-  const srcW = img.naturalWidth || img.width || CANVAS_W;
-  const srcH = img.naturalHeight || img.height || CANVAS_H;
-  const targetRatio = CANVAS_W / CANVAS_H;
+  const srcW = img.naturalWidth || img.width || BASE_W;
+  const srcH = img.naturalHeight || img.height || BASE_H;
+  const targetRatio = BASE_W / BASE_H;
   const srcRatio = srcW / srcH;
 
   let sx = 0;
@@ -34,11 +34,10 @@ function buildMonochromeSurface(img) {
     sy = (srcH - sh) / 2;
   }
 
-  octx.drawImage(img, sx, sy, sw, sh, 0, 0, CANVAS_W, CANVAS_H);
+  octx.drawImage(img, sx, sy, sw, sh, 0, 0, BASE_W, BASE_H);
 
-  // Convert pixels strictly to high-contrast editorial black & white (BT.709 luminance)
   try {
-    const imgData = octx.getImageData(0, 0, CANVAS_W, CANVAS_H);
+    const imgData = octx.getImageData(0, 0, BASE_W, BASE_H);
     const data = imgData.data;
     for (let i = 0; i < data.length; i += 4) {
       const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
@@ -49,7 +48,7 @@ function buildMonochromeSurface(img) {
     }
     octx.putImageData(imgData, 0, 0);
   } catch {
-    // Fallback if canvas pixel read is blocked by cross-origin headers
+    // Fallback if cross-origin prevents pixel access
   }
 
   return off;
@@ -87,36 +86,36 @@ function preloadProjectMonochromeCache() {
 
 function createPosterFallback(project) {
   const fallbackCanvas = document.createElement("canvas");
-  fallbackCanvas.width = CANVAS_W;
-  fallbackCanvas.height = CANVAS_H;
+  fallbackCanvas.width = BASE_W;
+  fallbackCanvas.height = BASE_H;
   const fctx = fallbackCanvas.getContext("2d");
 
   if (fctx) {
-    const grad = fctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
+    const grad = fctx.createLinearGradient(0, 0, BASE_W, BASE_H);
     grad.addColorStop(0, "#191919");
     grad.addColorStop(0.55, "#050505");
     grad.addColorStop(1, "#121212");
     fctx.fillStyle = grad;
-    fctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    fctx.fillRect(0, 0, BASE_W, BASE_H);
 
     fctx.strokeStyle = "rgba(255,255,255,0.12)";
     fctx.lineWidth = 2;
-    fctx.strokeRect(24, 24, CANVAS_W - 48, CANVAS_H - 48);
+    fctx.strokeRect(24, 24, BASE_W - 48, BASE_H - 48);
 
-    fctx.fillStyle = "rgba(255,255,255,0.5)";
+    fctx.fillStyle = "rgba(255,255,255,0.6)";
     fctx.font = "600 20px monospace";
     fctx.fillText(project.category.toUpperCase(), 44, 64);
-    fctx.fillText(project.year, CANVAS_W - 100, 64);
+    fctx.fillText(project.year, BASE_W - 100, 64);
 
     fctx.fillStyle = "#ffffff";
     fctx.font = "700 84px Oswald, sans-serif";
     fctx.fillText(project.title.toUpperCase(), 44, 212);
 
-    fctx.fillStyle = "rgba(255,255,255,0.65)";
+    fctx.fillStyle = "rgba(255,255,255,0.7)";
     fctx.font = "400 22px sans-serif";
     fctx.fillText(project.tagline, 44, 256);
 
-    fctx.fillStyle = "rgba(255,255,255,0.45)";
+    fctx.fillStyle = "rgba(255,255,255,0.55)";
     fctx.font = "500 20px monospace";
     fctx.fillText(project.techStack.join("  •  ").toUpperCase(), 44, 348);
   }
@@ -125,7 +124,8 @@ function createPosterFallback(project) {
 }
 
 /**
- * Renders a monochrome 2D canvas preview with velocity-driven liquid slice displacement.
+ * DPR-scaled monochrome 2D canvas preview with velocity-driven liquid displacement.
+ * Automatically sleeps (stops rAF) once pointer velocity settles to zero.
  */
 const RipplePreviewCanvas = ({ project, velocityRef, isActive }) => {
   const canvasRef = useRef(null);
@@ -138,8 +138,10 @@ const RipplePreviewCanvas = ({ project, velocityRef, isActive }) => {
 
     preloadProjectMonochromeCache();
 
-    canvas.width = CANVAS_W;
-    canvas.height = CANVAS_H;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(BASE_W * dpr);
+    canvas.height = Math.floor(BASE_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     let source =
       (project.image && monochromeCache.get(project.image)) ||
@@ -152,15 +154,15 @@ const RipplePreviewCanvas = ({ project, velocityRef, isActive }) => {
 
     const drawCurrent = () => {
       ctx.fillStyle = "#0a0a0a";
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, BASE_W, BASE_H);
 
       if (Math.abs(currentWave) < 0.25 || reduced) {
-        ctx.drawImage(source, 0, 0, CANVAS_W, CANVAS_H);
+        ctx.drawImage(source, 0, 0, BASE_W, BASE_H);
       } else {
         const slices = 36;
-        const srcH = source.height || CANVAS_H;
+        const srcH = source.height || BASE_H;
         const sliceSrcH = srcH / slices;
-        const dh = CANVAS_H / slices;
+        const dh = BASE_H / slices;
         const amp = Math.min(36, Math.abs(currentWave) * 1.1);
 
         for (let i = 0; i < slices; i += 1) {
@@ -169,14 +171,39 @@ const RipplePreviewCanvas = ({ project, velocityRef, isActive }) => {
             source,
             0,
             i * sliceSrcH,
-            source.width || CANVAS_W,
+            source.width || BASE_W,
             sliceSrcH,
             offset,
             i * dh,
-            CANVAS_W,
+            BASE_W,
             dh + 1
           );
         }
+      }
+    };
+
+    const renderFrame = () => {
+      rafId = null;
+      const targetVel = isActive && !reduced ? velocityRef.current || 0 : 0;
+      currentWave += (targetVel - currentWave) * 0.14;
+      if (velocityRef.current) {
+        velocityRef.current *= 0.9;
+      }
+      phase += 0.12;
+
+      drawCurrent();
+
+      if (
+        !reduced &&
+        (Math.abs(velocityRef.current || 0) >= 0.25 || Math.abs(currentWave) >= 0.25)
+      ) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const wakeLoop = () => {
+      if (!rafId && !reduced) {
+        rafId = requestAnimationFrame(renderFrame);
       }
     };
 
@@ -187,25 +214,15 @@ const RipplePreviewCanvas = ({ project, velocityRef, isActive }) => {
         })
       : () => {};
 
-    const renderFrame = () => {
-      const targetVel = isActive && !reduced ? velocityRef.current || 0 : 0;
-      currentWave += (targetVel - currentWave) * 0.14;
-      if (velocityRef.current) {
-        velocityRef.current *= 0.9;
-      }
-      phase += 0.12;
-
-      drawCurrent();
-
-      if (isActive || Math.abs(currentWave) >= 0.25) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
-
-    renderFrame();
+    drawCurrent();
+    if (isActive && !reduced) {
+      wakeLoop();
+      window.addEventListener("mousemove", wakeLoop, { passive: true });
+    }
 
     return () => {
       cancelImageLoad();
+      window.removeEventListener("mousemove", wakeLoop);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, [project, velocityRef, isActive]);

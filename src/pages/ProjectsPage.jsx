@@ -4,8 +4,10 @@ import { portfolioData } from "../data/portfolioData";
 import { useTransitionContext } from "../context/hooks";
 import { prefersReducedMotion } from "../utils/animations";
 import { soundEngine } from "../utils/sound";
+import { handleSpotlightMove } from "../utils/spotlight";
 import Button from "../components/common/Button";
 import RollLink from "../components/ui/RollLink";
+import Icon from "../components/ui/Icon";
 
 const { projects } = portfolioData;
 const categories = ["All", ...new Set(projects.map((p) => p.category))];
@@ -54,12 +56,6 @@ const ArchiveCardVisual = ({ project }) => {
   );
 };
 
-const handleSpotlightMove = (e) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-};
-
 const ProjectsPage = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const containerRef = useRef(null);
@@ -74,7 +70,7 @@ const ProjectsPage = () => {
   useEffect(() => {
     if (!containerRef.current || prefersReducedMotion()) return;
 
-    const delay = isFirstRenderRef.current ? 0.35 : 0;
+    const delay = isFirstRenderRef.current ? 0.06 : 0;
     isFirstRenderRef.current = false;
 
     const ctx = gsap.context(() => {
@@ -116,7 +112,7 @@ const ProjectsPage = () => {
             label="Back Home"
             onClick={() => navigateWithTransition("/")}
             variant="outline"
-            icon={<i className="ri-arrow-left-line text-sm" />}
+            icon={<Icon name="ri-arrow-left-line" className="text-sm" />}
           />
         </div>
 

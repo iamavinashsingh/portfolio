@@ -8,6 +8,7 @@ import DrawAccent from "../ui/DrawAccent";
 import TrackingEyes from "../ui/TrackingEyes";
 import { useTransitionContext } from "../../context/hooks";
 import { soundEngine } from "../../utils/sound";
+import Icon from "../ui/Icon";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -142,8 +143,12 @@ const About = () => {
             .
           </h2>
 
-          {/* Engineer / Off-Clock Interactive Toggle */}
-          <div className="about-reveal mb-6 inline-flex rounded-full border border-white/20 p-1">
+          {/* Engineer / Off-Clock Accessible Tabs */}
+          <div
+            role="tablist"
+            aria-label="About mode"
+            className="about-reveal mb-6 inline-flex rounded-full border border-white/20 p-1"
+          >
             {[
               { id: "engineer", label: "Engineer" },
               { id: "offclock", label: "Off-Clock" },
@@ -152,6 +157,10 @@ const About = () => {
               return (
                 <button
                   key={tab.id}
+                  id={`tab-${tab.id}`}
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={`panel-${tab.id}`}
                   type="button"
                   onClick={() => {
                     soundEngine.playTick();
@@ -160,7 +169,7 @@ const About = () => {
                   className={`px-4 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest transition-colors duration-300 ${
                     active
                       ? "bg-white text-black font-semibold"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/70 hover:text-white"
                   }`}
                   data-cursor-pointer
                 >
@@ -172,6 +181,9 @@ const About = () => {
 
           <div
             ref={bioRef}
+            id={`panel-${mode}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${mode}`}
             className="about-reveal grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-sm md:text-base leading-relaxed text-white/80"
           >
             {activeParagraphs.map((para, i) => (
@@ -191,7 +203,7 @@ const About = () => {
               label="Explore Story"
               onClick={() => navigateWithTransition("/about")}
               variant="filled"
-              icon={<i className="ri-arrow-right-up-line text-sm" />}
+              icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
             />
             <Button
               label="Let's Talk"
@@ -202,7 +214,7 @@ const About = () => {
               label="LinkedIn"
               href={personalInfo.contact.linkedin}
               variant="outline"
-              icon={<i className="ri-arrow-right-up-line text-sm" />}
+              icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
             />
           </div>
         </div>

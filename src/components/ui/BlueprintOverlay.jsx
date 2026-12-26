@@ -58,7 +58,7 @@ const BlueprintOverlay = () => {
       />
 
       {/* Top HUD Readout */}
-      <div className="fixed top-20 left-6 md:left-10 px-3 py-1.5 bg-black/90 border border-white/40 font-mono text-[10px] uppercase tracking-widest text-white flex flex-wrap items-center gap-4 pointer-events-auto">
+      <div className="fixed top-20 left-6 md:left-10 px-3 py-1.5 bg-black/90 border border-white/40 font-mono text-[11px] uppercase tracking-widest text-white flex flex-wrap items-center gap-4 pointer-events-auto">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
           <span>X-RAY BLUEPRINT</span>

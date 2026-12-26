@@ -15,6 +15,24 @@ import { TransitionContext } from "./contexts";
 
 gsap.registerPlugin(ScrollTrigger);
 
+function preloadRouteChunk(pathname) {
+  if (pathname === "/projects") return import("../pages/ProjectsPage");
+  if (pathname.startsWith("/projects/")) return import("../pages/ProjectDetailsPage");
+  if (pathname === "/about") return import("../pages/AboutPage");
+  if (pathname === "/contact") return import("../pages/ContactPage");
+  if (pathname === "/lab") return import("../pages/LabPage");
+  return Promise.resolve();
+}
+
+function hasSeenPreloader() {
+  if (typeof window === "undefined") return true;
+  try {
+    return sessionStorage.getItem("as_preloader_seen") === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function TransitionProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -23,23 +41,14 @@ export function TransitionProvider({ children }) {
 
   const [isPreloaderDone, setIsPreloaderDone] = useState(() => {
     if (typeof window === "undefined") return true;
-    return prefersReducedMotion();
+    return prefersReducedMotion() || hasSeenPreloader();
   });
 
   const [preloaderRun, setPreloaderRun] = useState(() => {
-    if (typeof window === "undefined") {
-      return { runId: 0, durationMs: 2100 };
+    if (typeof window === "undefined" || prefersReducedMotion() || hasSeenPreloader()) {
+      return { runId: 0, durationMs: 0, skipped: true };
     }
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem("as_preloader_seen") === "1";
-    } catch {
-      seen = false;
-    }
-    return {
-      runId: 0,
-      durationMs: seen ? 700 : 2100,
-    };
+    return { runId: 0, durationMs: 950, skipped: false };
   });
 
   const markPreloaderDone = useCallback(() => {
@@ -54,13 +63,14 @@ export function TransitionProvider({ children }) {
     setIsPreloaderDone(false);
     setPreloaderRun((prev) => ({
       runId: prev.runId + 1,
-      durationMs: 2100,
+      durationMs: 1900,
+      skipped: false,
     }));
   }, []);
 
   /**
-   * Uses the exact same 8-column stair opening/closing transition as the Menu
-   * across every route and section navigation (> 1s total).
+   * Direct smooth scroll for same-page anchors; crisp ~0.7s 8-column stair transition
+   * strictly for cross-route navigation (preloading lazy route chunks before unveiling).
    */
   const navigateWithTransition = useCallback(
     (target) => {
@@ -68,6 +78,10 @@ export function TransitionProvider({ children }) {
 
       let resolvedTarget = target;
       if (resolvedTarget.startsWith("#")) {
+        if (location.pathname === "/") {
+          smoothScrollTo(resolvedTarget);
+          return;
+        }
         resolvedTarget = `/${resolvedTarget}`;
       }
 
@@ -75,11 +89,19 @@ export function TransitionProvider({ children }) {
       const nextPath = rawPath || "/";
       const hashTarget = hashPart ? `#${hashPart}` : null;
 
-      const performJump = () => {
-        if (location.pathname !== nextPath) {
-          navigate(nextPath);
-          window.scrollTo(0, 0);
+      // Same-route click skips the curtain entirely
+      if (location.pathname === nextPath) {
+        if (hashTarget) {
+          smoothScrollTo(hashTarget);
+        } else {
+          smoothScrollTo(0);
         }
+        return;
+      }
+
+      const performJump = () => {
+        navigate(nextPath);
+        window.scrollTo(0, 0);
 
         requestAnimationFrame(() => {
           if (hashTarget) {
@@ -99,48 +121,60 @@ export function TransitionProvider({ children }) {
       if (isTransitioningRef.current) return;
       isTransitioningRef.current = true;
 
+      const chunkPromise = preloadRouteChunk(nextPath).catch(() => {});
       const curtain = curtainRef.current;
       const stairs = curtain.querySelectorAll(".transition-stair");
       const stage = document.querySelector("[data-transition-stage]");
 
-      // Exact same 8-column cover -> switch -> unveil synchronized with subtle stage fade
-      const tl = gsap.timeline({
+      const unveil = () => {
+        performJump();
+        if (stage) gsap.set(stage, { opacity: 0.85 });
+
+        const outTl = gsap.timeline({
+          onComplete: () => {
+            gsap.set(curtain, { display: "none" });
+            gsap.set(stairs, { yPercent: -100 });
+            if (stage) gsap.set(stage, { clearProps: "opacity" });
+            isTransitioningRef.current = false;
+            ScrollTrigger.refresh();
+          },
+        });
+
+        outTl
+          .add(() => soundEngine.playSweep())
+          .to(stairs, STAIR_UNVEIL_TWEEN)
+          .to(
+            stage,
+            {
+              opacity: 1,
+              duration: 0.34,
+              ease: "power3.out",
+            },
+            "<0.04"
+          );
+      };
+
+      const inTl = gsap.timeline({
         onComplete: () => {
-          gsap.set(curtain, { display: "none" });
-          gsap.set(stairs, { yPercent: -100 });
-          if (stage) gsap.set(stage, { clearProps: "opacity" });
-          isTransitioningRef.current = false;
-          ScrollTrigger.refresh();
+          chunkPromise.finally(() => {
+            requestAnimationFrame(unveil);
+          });
         },
       });
 
-      tl.set(curtain, { display: "block" })
+      inTl
+        .set(curtain, { display: "block" })
         .set(stairs, { yPercent: -100 })
         .add(() => soundEngine.playSweep())
         .to(stairs, STAIR_COVER_TWEEN)
         .to(
           stage,
           {
-            opacity: 0.72,
-            duration: 0.45,
+            opacity: 0.78,
+            duration: 0.28,
             ease: "power2.in",
           },
           "<"
-        )
-        .add(() => {
-          performJump();
-          if (stage) gsap.set(stage, { opacity: 0.78 });
-        }, "+=0.08")
-        .add(() => soundEngine.playSweep())
-        .to(stairs, STAIR_UNVEIL_TWEEN)
-        .to(
-          stage,
-          {
-            opacity: 1,
-            duration: 0.56,
-            ease: "power3.out",
-          },
-          "<0.06"
         );
     },
     [location.pathname, navigate]
@@ -158,7 +192,7 @@ export function TransitionProvider({ children }) {
     >
       {children}
 
-      {/* Unified 8-Column Stair Transition Curtain (Matches Menu Transition 1:1) */}
+      {/* Unified 8-Column Stair Transition Curtain */}
       <div
         ref={curtainRef}
         aria-hidden="true"
