@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { MenuContext, TransitionContext } from "./contexts";
+import { MenuContext, TransitionContext, AppStateContext } from "./contexts";
 
 export function useMenu() {
   const context = useContext(MenuContext);
@@ -15,6 +15,14 @@ export function useTransitionContext() {
     throw new Error(
       "useTransitionContext must be used within a TransitionProvider"
     );
+  }
+  return context;
+}
+
+export function useAppState() {
+  const context = useContext(AppStateContext);
+  if (!context) {
+    throw new Error("useAppState must be used within an AppStateProvider");
   }
   return context;
 }

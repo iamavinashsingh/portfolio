@@ -9,10 +9,6 @@ gsap.registerPlugin(ScrollTrigger);
 let activeLenis = null;
 const scrollSubscribers = new Set();
 
-/**
- * Subscribe to real-time scroll progress & velocity ({ velocity, progress, direction, scroll }).
- * Works smoothly with Lenis on desktop and falls back cleanly to native scroll listeners.
- */
 export function subscribeScrollState(callback) {
   scrollSubscribers.add(callback);
   return () => {
@@ -25,26 +21,29 @@ function emitScrollState(payload) {
 }
 
 /**
- * Smoothly scrolls to a selector, element, or numeric y-position (e.g. 0 for top).
+ * Smoothly (or immediately behind a transition curtain) scrolls to a selector, element, or y-position.
  */
 export function smoothScrollTo(target, options = {}) {
+  const immediate = Boolean(options.immediate);
+
   if (activeLenis) {
     activeLenis.scrollTo(target, {
       offset: options.offset ?? 0,
-      duration: options.duration ?? 1.2,
+      duration: immediate ? 0 : options.duration ?? 1.2,
+      immediate,
     });
     return;
   }
 
   if (typeof target === "number") {
-    window.scrollTo({ top: target, behavior: "smooth" });
+    window.scrollTo({ top: target, behavior: immediate ? "auto" : "smooth" });
     return;
   }
 
   const el =
     typeof target === "string" ? document.querySelector(target) : target;
   if (el) {
-    el.scrollIntoView({ behavior: "smooth" });
+    el.scrollIntoView({ behavior: immediate ? "auto" : "smooth" });
   }
 }
 
@@ -64,7 +63,6 @@ export default function useLenis() {
     const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
     const reduced = prefersReducedMotion();
 
-    // Native scroll fallback telemetry for touch devices or reduced motion
     if (isTouch || reduced) {
       let lastScroll = window.scrollY;
       const onNativeScroll = () => {

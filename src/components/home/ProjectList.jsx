@@ -5,15 +5,16 @@ import { portfolioData } from "../../data/portfolioData";
 import { useTransitionContext } from "../../context/hooks";
 import { subscribeScrollState } from "../../hooks/useLenis";
 import { prefersReducedMotion } from "../../utils/animations";
+import { soundEngine } from "../../utils/sound";
 import RollLink from "../ui/RollLink";
+import RipplePreviewCanvas from "../ui/RipplePreviewCanvas";
+import TrackingEyes from "../ui/TrackingEyes";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const { projects } = portfolioData;
 
-const ProjectPreviewCard = ({ project }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-
+const ProjectPreviewCard = ({ project, velocityRef, isActive }) => {
   return (
     <div className="w-72 lg:w-80 aspect-[16/10] rounded-2xl overflow-hidden bg-neutral-950 border border-white/15 shadow-2xl relative">
       {project?.video ? (
@@ -25,38 +26,12 @@ const ProjectPreviewCard = ({ project }) => {
           playsInline
           className="w-full h-full object-cover"
         />
-      ) : !imgFailed && project?.image ? (
-        <img
-          src={project.image}
-          alt={project.title}
-          className="w-full h-full object-cover"
-          onError={() => setImgFailed(true)}
-        />
       ) : (
-        <div className="w-full h-full p-5 flex flex-col justify-between bg-gradient-to-br from-neutral-900 via-black to-neutral-950">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/50">
-            <span>{project.category}</span>
-            <span>{project.year}</span>
-          </div>
-          <div>
-            <p className="font-display text-3xl font-bold uppercase tracking-tight text-white">
-              {project.title}
-            </p>
-            <p className="text-xs text-white/60 mt-1 line-clamp-1">
-              {project.tagline}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {project.techStack.map((tech) => (
-              <span
-                key={tech}
-                className="px-2 py-0.5 rounded-full border border-white/20 text-[10px] font-mono uppercase text-white/75"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
+        <RipplePreviewCanvas
+          project={project}
+          velocityRef={velocityRef}
+          isActive={isActive}
+        />
       )}
     </div>
   );
@@ -70,6 +45,8 @@ const ProjectList = () => {
   const yToRef = useRef(null);
   const rotToRef = useRef(null);
   const prevXRef = useRef(0);
+  const prevYRef = useRef(0);
+  const rippleVelRef = useRef(0);
 
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [isTouchDevice] = useState(() => {
@@ -78,7 +55,6 @@ const ProjectList = () => {
   });
   const { navigateWithTransition } = useTransitionContext();
 
-  // Scroll stagger + quickTo preview card + Lenis velocity-skew on display list
   useEffect(() => {
     if (!sectionRef.current) return;
 
@@ -123,7 +99,6 @@ const ProjectList = () => {
       }
     }, sectionRef);
 
-    // Subtle liquid-print skew reacting to scroll velocity
     let unsubscribe = () => {};
     let skewReset = null;
     if (listWrapRef.current && !isTouchDevice && !prefersReducedMotion()) {
@@ -150,11 +125,14 @@ const ProjectList = () => {
   const handleRowEnter = useCallback(
     (index, e) => {
       setHoveredIndex(index);
+      soundEngine.playTick();
+
       if (isTouchDevice || prefersReducedMotion() || !previewWrapRef.current) {
         return;
       }
 
       prevXRef.current = e.clientX;
+      prevYRef.current = e.clientY;
       xToRef.current?.(e.clientX);
       yToRef.current?.(e.clientY);
 
@@ -170,12 +148,21 @@ const ProjectList = () => {
 
   const handleRowMove = useCallback(
     (e) => {
+      const dx = e.clientX - prevXRef.current;
+      const dy = e.clientY - prevYRef.current;
+      const speed = Math.hypot(dx, dy);
+      prevXRef.current = e.clientX;
+      prevYRef.current = e.clientY;
+
+      if (speed > 6) {
+        soundEngine.playWhoosh(speed);
+      }
+
       if (isTouchDevice || prefersReducedMotion() || !previewWrapRef.current) {
         return;
       }
-      const dx = e.clientX - prevXRef.current;
-      prevXRef.current = e.clientX;
 
+      rippleVelRef.current = dx;
       xToRef.current?.(e.clientX);
       yToRef.current?.(e.clientY);
       rotToRef.current?.(gsap.utils.clamp(-14, 14, dx * 0.6));
@@ -185,6 +172,7 @@ const ProjectList = () => {
 
   const handleListLeave = useCallback(() => {
     setHoveredIndex(null);
+    rippleVelRef.current = 0;
     if (!previewWrapRef.current) return;
 
     gsap.to(previewWrapRef.current, {
@@ -203,6 +191,7 @@ const ProjectList = () => {
     <section
       ref={sectionRef}
       id="projects"
+      data-blueprint="ProjectList"
       className="py-20 md:py-32 px-6 md:px-10 border-b border-white/20 relative"
     >
       {/* Unified Section Header (01) */}
@@ -221,14 +210,19 @@ const ProjectList = () => {
         />
       </div>
 
-      {/* Floating Cursor-Following Preview Card (Desktop) */}
+      {/* Floating Cursor-Following Ripple Preview Card (Desktop) */}
       {!isTouchDevice && (
         <div
           ref={previewWrapRef}
           aria-hidden="true"
           className="project-hover-card hidden md:block"
         >
-          <ProjectPreviewCard key={activeProject.id} project={activeProject} />
+          <ProjectPreviewCard
+            key={activeProject.id}
+            project={activeProject}
+            velocityRef={rippleVelRef}
+            isActive={hoveredIndex !== null}
+          />
         </div>
       )}
 
@@ -240,6 +234,7 @@ const ProjectList = () => {
       >
         {projects.map((project, index) => {
           const isDimmed = hoveredIndex !== null && hoveredIndex !== index;
+          const isOchi = project.title.toLowerCase() === "ochi";
 
           return (
             <div
@@ -258,9 +253,17 @@ const ProjectList = () => {
                 data-cursor-label="VIEW ↗"
               >
                 <div>
-                  <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl uppercase font-bold tracking-tighter text-[#a3a3a3] group-hover:text-white md:group-hover:translate-x-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                    {project.title}
-                  </h2>
+                  <div className="flex items-center gap-5">
+                    <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl uppercase font-bold tracking-tighter text-[#a3a3a3] group-hover:text-white md:group-hover:translate-x-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+                      {project.title}
+                    </h2>
+                    {isOchi && (
+                      <TrackingEyes
+                        size="md"
+                        className="hidden sm:inline-flex md:group-hover:translate-x-4 transition-transform duration-300"
+                      />
+                    )}
+                  </div>
                   <p className="mt-2 sm:mt-3 text-xs sm:text-sm font-mono uppercase tracking-wider text-white/60 group-hover:text-white/80 md:group-hover:translate-x-4 transition-all duration-300">
                     {project.tagline}
                   </p>

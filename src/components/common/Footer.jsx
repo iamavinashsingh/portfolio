@@ -2,10 +2,13 @@ import { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioData } from "../../data/portfolioData";
+import { useAppState, useTransitionContext } from "../../context/hooks";
 import useTime from "../../hooks/useTime";
 import { smoothScrollTo, subscribeScrollState } from "../../hooks/useLenis";
 import { prefersReducedMotion } from "../../utils/animations";
+import { soundEngine } from "../../utils/sound";
 import RollLink from "../ui/RollLink";
+import KineticHeadline from "../ui/KineticHeadline";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,6 +29,10 @@ function getIstStatus() {
 const Footer = () => {
   const footerRef = useRef(null);
   const ctaWrapRef = useRef(null);
+
+  const { soundEnabled, toggleSound, isXray, toggleXray, openPalette } =
+    useAppState();
+  const { navigateWithTransition } = useTransitionContext();
   const time = useTime({ hour12: true, showZone: true });
   const [copied, setCopied] = useState(false);
 
@@ -52,7 +59,6 @@ const Footer = () => {
       });
     }, footerRef);
 
-    // Subtle velocity skew on huge closing display CTA
     let unsubscribe = () => {};
     let skewReset = null;
     const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
@@ -76,14 +82,22 @@ const Footer = () => {
     };
   }, []);
 
+  const handleAmbientMove = (e) => {
+    if (!footerRef.current) return;
+    const rect = footerRef.current.getBoundingClientRect();
+    footerRef.current.style.setProperty("--fx", `${e.clientX - rect.left}px`);
+    footerRef.current.style.setProperty("--fy", `${e.clientY - rect.top}px`);
+  };
+
   const handleCopyEmail = async () => {
     const emailAddress = personalInfo.contact.emailLabel;
     try {
       await navigator.clipboard.writeText(emailAddress);
       setCopied(true);
+      soundEngine.playPing(820);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.location.href = personalInfo.contact.email;
+      window.location.assign(personalInfo.contact.email);
     }
   };
 
@@ -97,29 +111,50 @@ const Footer = () => {
     <footer
       ref={footerRef}
       id="contact"
-      className="pt-20 md:pt-28 px-6 md:px-10 pb-8 flex flex-col justify-between min-h-[82vh] md:min-h-[88vh] relative overflow-hidden"
+      data-blueprint="Footer"
+      onMouseMove={handleAmbientMove}
+      className="pt-20 md:pt-28 px-6 md:px-10 pb-8 flex flex-col justify-between min-h-[84vh] md:min-h-[88vh] relative overflow-hidden"
     >
-      {/* Unified Section Header (05) */}
-      <div className="flex items-center gap-4 opacity-60">
-        <span className="text-xs font-mono">05</span>
-        <h3 className="text-xs font-bold uppercase tracking-widest">
-          Get in touch
-        </h3>
+      {/* Whisper-Soft Ambient Radial Cursor Glow (Non-distracting) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-70"
+        style={{
+          background:
+            "radial-gradient(520px circle at var(--fx, 50%) var(--fy, 50%), rgba(255,255,255,0.035), transparent 65%)",
+        }}
+      />
+
+      {/* Unified Section Header (05) + Contact Space Link */}
+      <div className="relative z-10 flex items-center justify-between">
+        <div className="flex items-center gap-4 opacity-60">
+          <span className="text-xs font-mono">05</span>
+          <h3 className="text-xs font-bold uppercase tracking-widest">
+            Get in touch
+          </h3>
+        </div>
+
+        <RollLink
+          label="Open Contact Space"
+          onClick={() => navigateWithTransition("/contact")}
+          arrow
+          className="text-xs font-mono uppercase tracking-widest text-white/60 hover:text-white transition-colors"
+        />
       </div>
 
-      {/* Centered Monumental CTA */}
+      {/* Centered Monumental Elastic CTA */}
       <div
         ref={ctaWrapRef}
-        className="my-auto py-16 md:py-20 flex flex-col items-center text-center will-change-transform"
+        className="relative z-10 my-auto py-16 md:py-20 flex flex-col items-center text-center will-change-transform"
       >
         <div className="bounding">
           <h2 className="boundingElem font-display text-huge font-bold uppercase leading-[0.84] tracking-tighter text-white">
-            Let&apos;s Work
+            <KineticHeadline text="Let's Work" baseColor="#ffffff" />
           </h2>
         </div>
         <div className="bounding">
           <h2 className="boundingElem font-display text-huge font-bold uppercase leading-[0.84] tracking-tighter text-white">
-            Together
+            <KineticHeadline text="Together" baseColor="#ffffff" />
           </h2>
         </div>
 
@@ -148,19 +183,43 @@ const Footer = () => {
         </ul>
       </div>
 
-      {/* Bottom Hairline Bar */}
-      <div className="border-t border-white/20 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono uppercase tracking-wider text-white/55">
-        <div className="flex items-center gap-3">
+      {/* Bottom Hairline Bar with Controls */}
+      <div className="relative z-10 border-t border-white/20 pt-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs font-mono uppercase tracking-wider text-white/55">
+        <div className="flex flex-wrap items-center gap-4">
           <span>
             © {new Date().getFullYear()} {personalInfo.name}
           </span>
-          <span className="hidden md:inline-flex items-center gap-1.5 text-white/45">
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-white/45">
             <span className="w-1.5 h-1.5 rounded-full bg-white/80 inline-block" />
             <span>{getIstStatus()}</span>
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+          <button
+            type="button"
+            onClick={toggleSound}
+            className="text-[11px] hover:text-white transition-colors uppercase"
+            data-cursor-pointer
+          >
+            [ Sound: {soundEnabled ? "ON" : "OFF"} ]
+          </button>
+          <button
+            type="button"
+            onClick={toggleXray}
+            className="hidden sm:inline text-[11px] hover:text-white transition-colors uppercase"
+            data-cursor-pointer
+          >
+            [ X-Ray: {isXray ? "ON" : "OFF"} ]
+          </button>
+          <button
+            type="button"
+            onClick={openPalette}
+            className="text-[11px] hover:text-white transition-colors uppercase"
+            data-cursor-pointer
+          >
+            [ ⌘K ]
+          </button>
           <span>LOCAL TIME: {time}</span>
           <RollLink
             label="Back to Top"

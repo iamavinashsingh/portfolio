@@ -4,7 +4,10 @@ import gsap from "gsap";
 import { portfolioData } from "../data/portfolioData";
 import { useTransitionContext } from "../context/hooks";
 import { prefersReducedMotion } from "../utils/animations";
+import { soundEngine } from "../utils/sound";
 import Button from "../components/common/Button";
+
+const { projects } = portfolioData;
 
 const ProjectVisual = ({ project }) => {
   const [imgFailed, setImgFailed] = useState(false);
@@ -56,12 +59,23 @@ const ProjectVisual = ({ project }) => {
   );
 };
 
+const handleSpotlightMove = (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+};
+
 const ProjectDetailsPage = () => {
   const { id } = useParams();
   const { navigateWithTransition } = useTransitionContext();
   const containerRef = useRef(null);
 
-  const project = portfolioData.projects.find((p) => p.id === id);
+  const currentIndex = projects.findIndex((p) => p.id === id);
+  const project = currentIndex >= 0 ? projects[currentIndex] : null;
+  const nextProject =
+    currentIndex >= 0
+      ? projects[(currentIndex + 1) % projects.length]
+      : projects[0];
 
   useEffect(() => {
     if (!containerRef.current || prefersReducedMotion()) return;
@@ -70,7 +84,8 @@ const ProjectDetailsPage = () => {
       gsap.from(".detail-reveal", {
         y: 32,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.75,
+        delay: 0.35,
         stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform,opacity",
@@ -101,7 +116,8 @@ const ProjectDetailsPage = () => {
   return (
     <section
       ref={containerRef}
-      className="min-h-screen px-6 md:px-10 pt-28 md:pt-36 pb-24 border-b border-white/20"
+      data-blueprint="CaseStudy"
+      className="min-h-screen px-6 md:px-10 pt-28 md:pt-36 pb-16 border-b border-white/20"
     >
       <div className="max-w-5xl mx-auto">
         <button
@@ -128,9 +144,39 @@ const ProjectDetailsPage = () => {
           {project.description}
         </p>
 
-        {/* Preview Stage */}
-        <div className="detail-reveal mt-12 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/15 bg-neutral-950">
+        {/* Visual Showcase Stage with Spotlight Sheen */}
+        <div
+          onMouseMove={handleSpotlightMove}
+          className="spotlight-card detail-reveal mt-12 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/15 bg-neutral-950"
+        >
           <ProjectVisual key={project.id} project={project} />
+        </div>
+
+        {/* Architectural Breakdown: Challenge -> Stack Decision -> Outcome */}
+        <div className="detail-reveal mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { num: "01", title: "The Challenge", body: project.challenge },
+            { num: "02", title: "Stack Decision", body: project.stackDecision },
+            { num: "03", title: "Outcome", body: project.outcome },
+          ].map((block) => (
+            <div
+              key={block.num}
+              onMouseMove={handleSpotlightMove}
+              className="spotlight-card border border-white/15 bg-neutral-950/60 p-6 flex flex-col justify-between"
+            >
+              <div className="relative z-10">
+                <span className="font-mono text-xs text-white/40 block mb-3">
+                  {block.num} //
+                </span>
+                <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-white mb-3">
+                  {block.title}
+                </h2>
+                <p className="text-sm text-white/75 leading-relaxed">
+                  {block.body}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Tech Stack & Actions */}
@@ -165,6 +211,36 @@ const ProjectDetailsPage = () => {
               icon={<i className="ri-github-line text-sm" />}
             />
           </div>
+        </div>
+
+        {/* Massive Chained Next Project Banner */}
+        <div className="detail-reveal mt-20 border-t border-white/20 pt-10">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playTick();
+              navigateWithTransition(`/projects/${nextProject.id}`);
+            }}
+            onMouseEnter={() => soundEngine.playTick()}
+            onMouseMove={handleSpotlightMove}
+            className="spotlight-card group w-full border border-white/15 hover:border-white/50 bg-neutral-950/60 p-8 sm:p-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-left transition-colors duration-300"
+            data-cursor-label="NEXT ↗"
+          >
+            <div className="relative z-10">
+              <span className="font-mono text-xs uppercase tracking-widest text-white/45 block mb-2">
+                Next Project →
+              </span>
+              <span className="font-display text-5xl sm:text-7xl md:text-8xl font-bold uppercase tracking-tighter text-[#a3a3a3] group-hover:text-white group-hover:translate-x-2 inline-block transition-all duration-300">
+                {nextProject.title}
+              </span>
+            </div>
+            <div className="relative z-10 flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-white/60 group-hover:text-white">
+              <span>{nextProject.category}</span>
+              <span>•</span>
+              <span>{nextProject.year}</span>
+              <i className="ri-arrow-right-up-line text-2xl transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+            </div>
+          </button>
         </div>
       </div>
     </section>

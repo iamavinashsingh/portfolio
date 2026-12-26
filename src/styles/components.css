@@ -199,3 +199,61 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------ */
+/* SPOTLIGHT CARD SHEEN (/projects & case studies)  */
+/* ------------------------------------------------ */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.09),
+    transparent 60%
+  );
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* ------------------------------------------------ */
+/* BLUEPRINT X-RAY WIREFRAME MODE                   */
+/* ------------------------------------------------ */
+.xray-active section,
+.xray-active header,
+.xray-active footer,
+.xray-active article {
+  outline: 1px dashed rgba(255, 255, 255, 0.28) !important;
+  outline-offset: -1px;
+}
+
+.xray-active [data-blueprint] {
+  position: relative;
+}
+
+.xray-active [data-blueprint]::after {
+  content: "<" attr(data-blueprint) " />";
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 80;
+}

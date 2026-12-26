@@ -5,7 +5,9 @@ import { portfolioData } from "../../data/portfolioData";
 import { prefersReducedMotion } from "../../utils/animations";
 import Button from "../common/Button";
 import DrawAccent from "../ui/DrawAccent";
-import { smoothScrollTo } from "../../hooks/useLenis";
+import TrackingEyes from "../ui/TrackingEyes";
+import { useTransitionContext } from "../../context/hooks";
+import { soundEngine } from "../../utils/sound";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,6 +19,7 @@ const About = () => {
   const bioRef = useRef(null);
   const [imgFailed, setImgFailed] = useState(false);
   const [mode, setMode] = useState("engineer");
+  const { navigateWithTransition } = useTransitionContext();
 
   useEffect(() => {
     if (!sectionRef.current || prefersReducedMotion()) return;
@@ -78,14 +81,18 @@ const About = () => {
     <section
       ref={sectionRef}
       id="about"
+      data-blueprint="About"
       className="py-20 md:py-32 px-6 md:px-10 border-b border-white/20"
     >
       {/* Unified Section Header (04) */}
-      <div className="flex items-center gap-4 mb-12 md:mb-16 opacity-60">
-        <span className="text-xs font-mono">04</span>
-        <h3 className="text-xs font-bold uppercase tracking-widest">
-          About Me
-        </h3>
+      <div className="flex items-center justify-between mb-12 md:mb-16">
+        <div className="flex items-center gap-4 opacity-60">
+          <span className="text-xs font-mono">04</span>
+          <h3 className="text-xs font-bold uppercase tracking-widest">
+            About Me
+          </h3>
+        </div>
+        <TrackingEyes size="sm" className="opacity-75" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center max-w-7xl mx-auto">
@@ -146,7 +153,10 @@ const About = () => {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setMode(tab.id)}
+                  onClick={() => {
+                    soundEngine.playTick();
+                    setMode(tab.id);
+                  }}
                   className={`px-4 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest transition-colors duration-300 ${
                     active
                       ? "bg-white text-black font-semibold"
@@ -179,7 +189,7 @@ const About = () => {
           <div className="about-reveal mt-8 flex flex-wrap gap-4">
             <Button
               label="Let's Talk"
-              onClick={() => smoothScrollTo("#contact")}
+              onClick={() => navigateWithTransition("/contact")}
               variant="filled"
             />
             <Button

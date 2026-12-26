@@ -4,6 +4,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "../utils/animations";
 import { smoothScrollTo } from "../hooks/useLenis";
+import { soundEngine } from "../utils/sound";
+import {
+  STAIR_INDICES,
+  STAIR_COLUMN_CLASS,
+  STAIR_COVER_TWEEN,
+  STAIR_UNVEIL_TWEEN,
+} from "../utils/stairTransition";
 import { TransitionContext } from "./contexts";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,14 +23,10 @@ export function TransitionProvider({ children }) {
 
   const [isPreloaderDone, setIsPreloaderDone] = useState(() => {
     if (typeof window === "undefined") return true;
-    return (
-      Boolean(sessionStorage.getItem("portfolio-loaded")) ||
-      prefersReducedMotion()
-    );
+    return prefersReducedMotion();
   });
 
   const markPreloaderDone = useCallback(() => {
-    sessionStorage.setItem("portfolio-loaded", "true");
     setIsPreloaderDone(true);
     requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -31,39 +34,40 @@ export function TransitionProvider({ children }) {
   }, []);
 
   /**
-   * Navigates between routes (and optional hash targets) behind a 5-column GSAP stair wipe.
+   * Uses the exact same 8-column stair opening/closing transition as the Menu
+   * across every route and section navigation (> 1s total).
    */
   const navigateWithTransition = useCallback(
     (target) => {
       if (!target) return;
 
-      if (target.startsWith("#")) {
-        if (location.pathname === "/") {
-          smoothScrollTo(target);
-          return;
-        }
-        target = `/${target}`;
+      let resolvedTarget = target;
+      if (resolvedTarget.startsWith("#")) {
+        resolvedTarget = `/${resolvedTarget}`;
       }
 
-      const [rawPath, hashPart] = target.split("#");
+      const [rawPath, hashPart] = resolvedTarget.split("#");
       const nextPath = rawPath || "/";
       const hashTarget = hashPart ? `#${hashPart}` : null;
 
-      if (location.pathname === nextPath) {
-        if (hashTarget) {
-          smoothScrollTo(hashTarget);
-        } else {
-          smoothScrollTo(0);
+      const performJump = () => {
+        if (location.pathname !== nextPath) {
+          navigate(nextPath);
+          window.scrollTo(0, 0);
         }
-        return;
-      }
+
+        requestAnimationFrame(() => {
+          if (hashTarget) {
+            smoothScrollTo(hashTarget, { immediate: true });
+          } else {
+            smoothScrollTo(0, { immediate: true });
+          }
+          ScrollTrigger.refresh();
+        });
+      };
 
       if (prefersReducedMotion() || !curtainRef.current) {
-        navigate(nextPath);
-        window.scrollTo(0, 0);
-        if (hashTarget) {
-          setTimeout(() => smoothScrollTo(hashTarget), 60);
-        }
+        performJump();
         return;
       }
 
@@ -73,6 +77,7 @@ export function TransitionProvider({ children }) {
       const curtain = curtainRef.current;
       const stairs = curtain.querySelectorAll(".transition-stair");
 
+      // Exact same 8-column cover (0.66s) -> switch (0.10s) -> unveil (0.68s) = 1.44s
       const tl = gsap.timeline({
         onComplete: () => {
           gsap.set(curtain, { display: "none" });
@@ -84,29 +89,13 @@ export function TransitionProvider({ children }) {
 
       tl.set(curtain, { display: "block" })
         .set(stairs, { yPercent: -100 })
-        .to(stairs, {
-          yPercent: 0,
-          duration: 0.42,
-          stagger: { amount: 0.16, from: "start" },
-          ease: "power4.inOut",
-        })
+        .add(() => soundEngine.playSweep())
+        .to(stairs, STAIR_COVER_TWEEN)
         .add(() => {
-          navigate(nextPath);
-          window.scrollTo(0, 0);
-          if (hashTarget) {
-            setTimeout(() => smoothScrollTo(hashTarget), 80);
-          }
-        })
-        .to(
-          stairs,
-          {
-            yPercent: 100,
-            duration: 0.48,
-            stagger: { amount: 0.18, from: "start" },
-            ease: "power4.inOut",
-          },
-          "+=0.08"
-        );
+          performJump();
+        }, "+=0.1")
+        .add(() => soundEngine.playSweep())
+        .to(stairs, STAIR_UNVEIL_TWEEN);
     },
     [location.pathname, navigate]
   );
@@ -121,17 +110,17 @@ export function TransitionProvider({ children }) {
     >
       {children}
 
-      {/* 5-Column Stair Route Transition Curtain */}
+      {/* Unified 8-Column Stair Transition Curtain (Matches Menu Transition 1:1) */}
       <div
         ref={curtainRef}
         aria-hidden="true"
         className="fixed inset-0 z-[9000] pointer-events-none hidden"
       >
         <div className="flex h-full w-full">
-          {[0, 1, 2, 3, 4].map((col) => (
+          {STAIR_INDICES.map((col) => (
             <div
               key={col}
-              className="transition-stair h-full w-1/5 bg-[#0a0a0a] border-r border-white/[0.04] last:border-r-0"
+              className={`transition-stair ${STAIR_COLUMN_CLASS}`}
             />
           ))}
         </div>

@@ -18,32 +18,39 @@ const CustomCursor = () => {
     gsap.set(cursor, {
       xPercent: -50,
       yPercent: -50,
-      width: 10,
-      height: 10,
+      transformOrigin: "center center",
+      width: 12,
+      height: 12,
       scaleX: 1,
       scaleY: 1,
+      rotation: 0,
       opacity: 0,
     });
 
     const xTo = gsap.quickTo(cursor, "x", {
-      duration: 0.16,
+      duration: 0.14,
       ease: "power3.out",
     });
     const yTo = gsap.quickTo(cursor, "y", {
-      duration: 0.16,
+      duration: 0.14,
       ease: "power3.out",
     });
     const scaleXTo = gsap.quickTo(cursor, "scaleX", {
-      duration: 0.22,
+      duration: 0.2,
       ease: "power3.out",
     });
     const scaleYTo = gsap.quickTo(cursor, "scaleY", {
-      duration: 0.22,
+      duration: 0.2,
       ease: "power3.out",
+    });
+    const rotTo = gsap.quickTo(cursor, "rotation", {
+      duration: 0.14,
+      ease: "power2.out",
     });
 
     let prevX = 0;
     let prevY = 0;
+    let prevAngle = 0;
     let settleTimer = null;
     let activeMode = "dot";
     let activeText = "";
@@ -56,40 +63,42 @@ const CustomCursor = () => {
       if (mode === "label") {
         labelEl.textContent = text;
         cursor.style.mixBlendMode = "normal";
+        rotTo(0);
+        scaleXTo(1);
+        scaleYTo(1);
         gsap.to(cursor, {
           width: "auto",
           height: 28,
           paddingLeft: 12,
           paddingRight: 12,
-          scaleX: 1,
-          scaleY: 1,
-          duration: 0.22,
+          duration: 0.2,
           ease: "power3.out",
           overwrite: "auto",
         });
-        gsap.to(labelEl, { opacity: 1, duration: 0.16 });
+        gsap.to(labelEl, { opacity: 1, duration: 0.15 });
       } else if (mode === "pointer") {
         labelEl.textContent = "";
         cursor.style.mixBlendMode = "difference";
+        rotTo(0);
         gsap.to(labelEl, { opacity: 0, duration: 0.12 });
         gsap.to(cursor, {
-          width: 10,
-          height: 10,
+          width: 12,
+          height: 12,
           paddingLeft: 0,
           paddingRight: 0,
           duration: 0.2,
           ease: "power3.out",
           overwrite: "auto",
         });
-        scaleXTo(2.2);
-        scaleYTo(2.2);
+        scaleXTo(2.15);
+        scaleYTo(2.15);
       } else {
         labelEl.textContent = "";
         cursor.style.mixBlendMode = "difference";
         gsap.to(labelEl, { opacity: 0, duration: 0.12 });
         gsap.to(cursor, {
-          width: 10,
-          height: 10,
+          width: 12,
+          height: 12,
           paddingLeft: 0,
           paddingRight: 0,
           duration: 0.2,
@@ -102,15 +111,16 @@ const CustomCursor = () => {
     const handleMouseMove = (e) => {
       clearTimeout(settleTimer);
 
-      const dx = Math.abs(e.clientX - prevX);
-      const dy = Math.abs(e.clientY - prevY);
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      const speed = Math.hypot(dx, dy);
       prevX = e.clientX;
       prevY = e.clientY;
 
       xTo(e.clientX);
       yTo(e.clientY);
 
-      gsap.to(cursor, { opacity: 1, duration: 0.18, overwrite: "auto" });
+      gsap.to(cursor, { opacity: 1, duration: 0.15, overwrite: "auto" });
 
       const labelTarget = e.target.closest("[data-cursor-label]");
       const pointerTarget = e.target.closest("[data-cursor-pointer]");
@@ -128,17 +138,27 @@ const CustomCursor = () => {
 
       setCursorMode("dot");
 
-      const stretchX = gsap.utils.clamp(0.82, 1.32, 1 + (dx - dy) * 0.012);
-      const stretchY = gsap.utils.clamp(0.82, 1.32, 1 + (dy - dx) * 0.012);
-      scaleXTo(stretchX);
-      scaleYTo(stretchY);
+      // True directional droplet squish along movement vector
+      if (speed > 2) {
+        const rawAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        let deltaAngle = rawAngle - (prevAngle % 360);
+        if (deltaAngle > 180) deltaAngle -= 360;
+        if (deltaAngle < -180) deltaAngle += 360;
+        prevAngle += deltaAngle;
+        rotTo(prevAngle);
+
+        const stretchX = gsap.utils.clamp(1, 2.5, 1 + speed * 0.048);
+        const squashY = gsap.utils.clamp(0.52, 1, 1 - speed * 0.016);
+        scaleXTo(stretchX);
+        scaleYTo(squashY);
+      }
 
       settleTimer = setTimeout(() => {
         if (activeMode === "dot") {
           scaleXTo(1);
           scaleYTo(1);
         }
-      }, 90);
+      }, 140);
     };
 
     const handleMouseLeave = () => {

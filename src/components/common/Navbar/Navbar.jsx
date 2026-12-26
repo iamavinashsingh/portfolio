@@ -45,11 +45,11 @@ const Navbar = () => {
         isMenuOpen ? "pointer-events-none opacity-0" : ""
       }`}
     >
-      {/* Brand */}
+      {/* Brand (Mono Typography Matching Whole Site) */}
       <button
         type="button"
         onClick={() => navigateWithTransition("/")}
-        className="font-bold text-base md:text-lg tracking-tight text-left hover:opacity-75 transition-opacity"
+        className="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest text-left hover:opacity-75 transition-opacity"
         data-cursor-pointer
       >
         {personalInfo.name}

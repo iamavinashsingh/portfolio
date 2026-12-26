@@ -6,16 +6,19 @@ import App from "./App.jsx";
 import Preloader from "./components/common/Preloader";
 import { TransitionProvider } from "./context/TransitionContext";
 import { MenuProvider } from "./context/MenuContext";
+import { AppStateProvider } from "./context/AppStateContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <TransitionProvider>
-        <MenuProvider>
-          <Preloader />
-          <App />
-        </MenuProvider>
-      </TransitionProvider>
+      <AppStateProvider>
+        <TransitionProvider>
+          <MenuProvider>
+            <Preloader />
+            <App />
+          </MenuProvider>
+        </TransitionProvider>
+      </AppStateProvider>
     </BrowserRouter>
   </StrictMode>
 );

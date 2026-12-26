@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { portfolioData } from "../data/portfolioData";
 import { useTransitionContext } from "../context/hooks";
 import { prefersReducedMotion } from "../utils/animations";
+import { soundEngine } from "../utils/sound";
 import Button from "../components/common/Button";
 import RollLink from "../components/ui/RollLink";
 
@@ -53,9 +54,16 @@ const ArchiveCardVisual = ({ project }) => {
   );
 };
 
+const handleSpotlightMove = (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+};
+
 const ProjectsPage = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const containerRef = useRef(null);
+  const isFirstRenderRef = useRef(true);
   const { navigateWithTransition } = useTransitionContext();
 
   const filteredProjects =
@@ -66,11 +74,15 @@ const ProjectsPage = () => {
   useEffect(() => {
     if (!containerRef.current || prefersReducedMotion()) return;
 
+    const delay = isFirstRenderRef.current ? 0.35 : 0;
+    isFirstRenderRef.current = false;
+
     const ctx = gsap.context(() => {
       gsap.from(".projects-stagger", {
         y: 30,
         opacity: 0,
-        duration: 0.8,
+        duration: 0.75,
+        delay,
         stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform,opacity",
@@ -83,6 +95,7 @@ const ProjectsPage = () => {
   return (
     <section
       ref={containerRef}
+      data-blueprint="ProjectsPage"
       className="min-h-screen px-6 md:px-10 pt-28 md:pt-36 pb-20 border-b border-white/20"
     >
       <div className="max-w-7xl mx-auto">
@@ -120,7 +133,10 @@ const ProjectsPage = () => {
               <button
                 key={cat}
                 type="button"
-                onClick={() => setActiveCategory(cat)}
+                onClick={() => {
+                  soundEngine.playTick();
+                  setActiveCategory(cat);
+                }}
                 className={`px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider border transition-colors duration-300 inline-flex items-center gap-2 ${
                   isSelected
                     ? "bg-white text-black border-white font-semibold"
@@ -135,14 +151,16 @@ const ProjectsPage = () => {
           })}
         </div>
 
-        {/* Projects Grid */}
+        {/* Spotlight Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-12">
           {filteredProjects.map((project) => (
             <article
               key={project.id}
-              className="projects-stagger group border border-white/15 bg-neutral-950/60 flex flex-col justify-between overflow-hidden hover:border-white/40 transition-colors duration-300"
+              onMouseMove={handleSpotlightMove}
+              onMouseEnter={() => soundEngine.playTick()}
+              className="spotlight-card projects-stagger group border border-white/15 bg-neutral-950/60 flex flex-col justify-between overflow-hidden hover:border-white/40 transition-colors duration-300"
             >
-              <div>
+              <div className="relative z-10">
                 <button
                   type="button"
                   onClick={() =>
@@ -178,7 +196,7 @@ const ProjectsPage = () => {
                 </div>
               </div>
 
-              <div className="px-6 py-4 border-t border-white/10 flex items-center justify-between text-xs font-mono uppercase tracking-wider">
+              <div className="relative z-10 px-6 py-4 border-t border-white/10 flex items-center justify-between text-xs font-mono uppercase tracking-wider">
                 <RollLink
                   label="Case Study"
                   onClick={() =>

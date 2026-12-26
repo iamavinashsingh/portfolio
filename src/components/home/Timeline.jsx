@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioData } from "../../data/portfolioData";
 import { prefersReducedMotion } from "../../utils/animations";
+import { soundEngine } from "../../utils/sound";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -100,6 +101,7 @@ const Timeline = () => {
   }, []);
 
   const toggleExpand = (id) => {
+    soundEngine.playTick();
     setExpandedId((prev) => (prev === id ? null : id));
     requestAnimationFrame(() => ScrollTrigger.refresh());
   };
@@ -108,6 +110,7 @@ const Timeline = () => {
     <section
       ref={sectionRef}
       id="experience"
+      data-blueprint="Timeline"
       className="py-20 md:py-32 px-6 md:px-10 border-b border-white/20 relative"
     >
       {/* Unified Section Header (03) */}

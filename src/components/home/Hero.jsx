@@ -5,7 +5,9 @@ import { portfolioData } from "../../data/portfolioData";
 import { useTransitionContext } from "../../context/hooks";
 import { smoothScrollTo } from "../../hooks/useLenis";
 import { prefersReducedMotion } from "../../utils/animations";
+import { soundEngine } from "../../utils/sound";
 import RollLink from "../ui/RollLink";
+import KineticHeadline from "../ui/KineticHeadline";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -137,14 +139,15 @@ const Hero = () => {
     <section
       ref={containerRef}
       id="hero"
+      data-blueprint="Hero"
       className="min-h-[100svh] flex flex-col justify-between relative px-6 md:px-10 pt-24 pb-8 md:pb-10"
     >
-      {/* Main Typography */}
+      {/* Main Elastic-Letter Typography */}
       <div className="relative z-10 select-none my-auto pt-6 md:pt-10">
         <div ref={line1WrapRef} className="will-change-transform">
           <div className="bounding">
             <h1 className="boundingElem font-display font-bold text-[14.5vw] sm:text-[13vw] md:text-[11vw] lg:text-[9.5rem] xl:text-[11.5rem] uppercase brutalist-text tracking-tighter text-[var(--color-heading)]">
-              Full Stack
+              <KineticHeadline text="Full Stack" />
             </h1>
           </div>
         </div>
@@ -155,7 +158,7 @@ const Hero = () => {
         >
           <div className="bounding">
             <h2 className="boundingElem font-display font-bold text-[14.5vw] sm:text-[13vw] md:text-[11vw] lg:text-[9.5rem] xl:text-[11.5rem] uppercase brutalist-text tracking-tighter text-[var(--color-heading)]">
-              Developer
+              <KineticHeadline text="Developer" />
             </h2>
           </div>
 
@@ -172,7 +175,10 @@ const Hero = () => {
         <div className="flex justify-center md:justify-start md:pl-[62%] mt-8 md:mt-6">
           <div
             ref={dotWrapRef}
-            onMouseEnter={() => setDotHovered(true)}
+            onMouseEnter={() => {
+              setDotHovered(true);
+              soundEngine.playTick(1350);
+            }}
             onMouseLeave={() => setDotHovered(false)}
             className="relative inline-flex items-center justify-center p-4 -m-4"
             data-cursor-pointer
@@ -233,6 +239,7 @@ const Hero = () => {
             <button
               type="button"
               onClick={() => smoothScrollTo("#projects")}
+              onMouseEnter={() => soundEngine.playTick(920)}
               aria-label="Scroll to selected works"
               className="scroll-circle"
               data-cursor-pointer
@@ -246,6 +253,7 @@ const Hero = () => {
             <button
               type="button"
               onClick={() => smoothScrollTo("#about")}
+              onMouseEnter={() => soundEngine.playTick(920)}
               aria-label="Scroll to about section"
               className="scroll-circle"
               data-cursor-pointer

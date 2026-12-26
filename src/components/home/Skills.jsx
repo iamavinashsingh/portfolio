@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { portfolioData } from "../../data/portfolioData";
 import { useTransitionContext } from "../../context/hooks";
 import { prefersReducedMotion } from "../../utils/animations";
+import { soundEngine } from "../../utils/sound";
 
 const { skills, projects } = portfolioData;
 
@@ -169,12 +170,17 @@ const SkillStrip = ({
             isActive ? "flex" : "hidden md:flex md:pointer-events-none"
           } flex-col gap-1.5 sm:gap-2 pb-1 md:pb-0 md:absolute md:left-[34%] lg:left-[32%] md:right-6 md:top-1/2 md:-translate-y-1/2`}
         >
-          {skill.technologies.map((tech) => {
+          {skill.technologies.map((tech, techIdx) => {
             const isTechHighlighted = hoveredTech === tech;
             return (
               <span
                 key={tech}
-                onMouseEnter={() => setHoveredTech(tech)}
+                onMouseEnter={() => {
+                  setHoveredTech(tech);
+                  if (isActive) {
+                    soundEngine.playTick(1160 + techIdx * 85);
+                  }
+                }}
                 onClick={(e) => {
                   const matched = getMatchingProjects(tech);
                   if (matched.length > 0 && isActive) {
@@ -236,6 +242,7 @@ const Skills = () => {
   return (
     <section
       id="skills"
+      data-blueprint="Skills"
       aria-label="Capabilities and technical skills"
       className="border-b border-white/20 bg-black"
     >
@@ -260,7 +267,12 @@ const Skills = () => {
             skill={skill}
             index={index}
             isActive={activeIndex === index}
-            onActivate={() => setActiveIndex(index)}
+            onActivate={() => {
+              if (activeIndex !== index) {
+                soundEngine.playThock();
+              }
+              setActiveIndex(index);
+            }}
             onDeactivate={() =>
               setActiveIndex((prev) => (prev === index ? null : prev))
             }

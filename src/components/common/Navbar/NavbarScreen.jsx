@@ -1,12 +1,22 @@
 import { useRef, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import gsap from "gsap";
-import { useMenu } from "../../../context/hooks";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useMenu, useAppState } from "../../../context/hooks";
 import { smoothScrollTo } from "../../../hooks/useLenis";
 import { portfolioData } from "../../../data/portfolioData";
 import useTime from "../../../hooks/useTime";
 import { prefersReducedMotion } from "../../../utils/animations";
+import { soundEngine } from "../../../utils/sound";
+import {
+  STAIR_INDICES,
+  STAIR_COLUMN_CLASS,
+  STAIR_COVER_TWEEN,
+  STAIR_UNVEIL_TWEEN,
+} from "../../../utils/stairTransition";
 import RollLink from "../../ui/RollLink";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const { navLinks = [], personalInfo } = portfolioData;
 
@@ -40,24 +50,33 @@ const MenuClock = () => {
 
 const NavbarScreen = () => {
   const { isMenuOpen, closeMenu } = useMenu();
+  const { soundEnabled, toggleSound, openPalette } = useAppState();
   const location = useLocation();
   const navigate = useNavigate();
 
   const containerRef = useRef(null);
   const tlRef = useRef(null);
   const hasMountedOpenRef = useRef(false);
+  const pendingHrefRef = useRef(null);
+  const pathnameRef = useRef(location.pathname);
+
+  useEffect(() => {
+    pathnameRef.current = location.pathname;
+  }, [location.pathname]);
 
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
 
     const stairs = root.querySelectorAll(".menu-stair");
+    const navWrap = root.querySelector(".menu-nav");
     const rows = root.querySelectorAll(".menu-row-inner");
     const chrome = root.querySelectorAll(".menu-chrome");
 
     if (prefersReducedMotion()) {
       gsap.set(root, { display: isMenuOpen ? "flex" : "none" });
       gsap.set(stairs, { yPercent: 0 });
+      gsap.set(navWrap, { opacity: 1 });
       gsap.set(rows, { rotateX: 0, opacity: 1, y: 0 });
       gsap.set(chrome, { opacity: 1, y: 0 });
       return;
@@ -73,8 +92,11 @@ const NavbarScreen = () => {
         const tl = gsap.timeline();
         tlRef.current = tl;
 
-        tl.set(root, { display: "flex" })
+        // Shared 8-column stair cover (0.66s) + 3D perspective menu reveal (>= 1.15s)
+        tl.set(root, { display: "flex", pointerEvents: "auto" })
           .set(stairs, { yPercent: -100 })
+          .set(navWrap, { opacity: 1 })
+          .add(() => soundEngine.playSweep())
           .set(rows, {
             rotateX: -75,
             y: 28,
@@ -82,97 +104,102 @@ const NavbarScreen = () => {
             transformOrigin: "50% 0%",
           })
           .set(chrome, { opacity: 0, y: 12 })
-          .to(stairs, {
-            yPercent: 0,
-            duration: 0.42,
-            stagger: { amount: 0.16, from: "start" },
-            ease: "power4.inOut",
-          })
+          .to(stairs, STAIR_COVER_TWEEN)
           .to(
             rows,
             {
               rotateX: 0,
               y: 0,
               opacity: 1,
-              duration: 0.6,
-              stagger: 0.065,
+              duration: 0.48,
+              stagger: 0.055,
               ease: "power3.out",
             },
-            "-=0.12"
+            0.52
           )
           .to(
             chrome,
             {
               opacity: 1,
               y: 0,
-              duration: 0.4,
+              duration: 0.42,
               ease: "power3.out",
             },
-            "-=0.35"
+            0.66
           );
       } else if (hasMountedOpenRef.current) {
+        const targetHref = pendingHrefRef.current;
+        pendingHrefRef.current = null;
+
         const tl = gsap.timeline({
           onComplete: () => {
-            gsap.set(root, { display: "none" });
+            gsap.set(root, { display: "none", pointerEvents: "none" });
+            ScrollTrigger.refresh();
           },
         });
         tlRef.current = tl;
 
+        // Shared 8-column stair unveil (>= 1.05s total, exact same exit as page transitions)
         tl.to(chrome, {
           opacity: 0,
           y: -10,
-          duration: 0.2,
+          duration: 0.25,
           ease: "power2.in",
         })
           .to(
-            rows,
+            navWrap,
             {
               opacity: 0,
-              y: -20,
-              duration: 0.24,
-              stagger: 0.03,
+              duration: 0.28,
               ease: "power2.in",
             },
             0
           )
           .to(
-            stairs,
+            rows,
             {
-              yPercent: 100,
-              duration: 0.42,
-              stagger: { amount: 0.14, from: "end" },
-              ease: "power4.inOut",
+              opacity: 0,
+              y: -16,
+              duration: 0.25,
+              stagger: 0.02,
+              ease: "power2.in",
             },
-            "-=0.12"
-          );
+            0
+          )
+          .add(() => {
+            if (targetHref) {
+              if (targetHref.startsWith("/")) {
+                if (pathnameRef.current !== targetHref) {
+                  navigate(targetHref);
+                }
+                window.scrollTo(0, 0);
+                requestAnimationFrame(() => {
+                  smoothScrollTo(0, { immediate: true });
+                  ScrollTrigger.refresh();
+                });
+              } else {
+                if (pathnameRef.current !== "/") {
+                  navigate("/");
+                  window.scrollTo(0, 0);
+                }
+                requestAnimationFrame(() => {
+                  smoothScrollTo(targetHref, { immediate: true });
+                  ScrollTrigger.refresh();
+                });
+              }
+            }
+            soundEngine.playSweep();
+          }, 0.34)
+          .to(stairs, STAIR_UNVEIL_TWEEN, 0.38);
       }
     }, containerRef);
 
     return () => ctx.revert();
-  }, [isMenuOpen]);
+  }, [isMenuOpen, navigate]);
 
   const handleNavClick = (href) => {
-    if (href.startsWith("/")) {
-      if (location.pathname !== href) {
-        navigate(href);
-        window.scrollTo(0, 0);
-      } else {
-        smoothScrollTo(0);
-      }
-      closeMenu();
-      return;
-    }
-
-    if (location.pathname !== "/") {
-      navigate("/");
-      window.scrollTo(0, 0);
-      closeMenu();
-      setTimeout(() => smoothScrollTo(href), 520);
-      return;
-    }
-
+    pendingHrefRef.current = href;
     closeMenu();
-    setTimeout(() => smoothScrollTo(href), 420);
   };
 
   return (
@@ -185,16 +212,13 @@ const NavbarScreen = () => {
       className="fixed inset-0 z-50 hidden flex-col justify-between text-white overflow-hidden"
       style={{ perspective: "1000px" }}
     >
-      {/* 5-Column Stair Backdrop */}
+      {/* Shared 8-Column Stair Backdrop */}
       <div
         aria-hidden="true"
         className="absolute inset-0 flex h-full w-full pointer-events-none"
       >
-        {[0, 1, 2, 3, 4].map((col) => (
-          <div
-            key={col}
-            className="menu-stair h-full w-1/5 bg-[#050505] border-r border-white/[0.05] last:border-r-0"
-          />
+        {STAIR_INDICES.map((col) => (
+          <div key={col} className={`menu-stair ${STAIR_COLUMN_CLASS}`} />
         ))}
       </div>
 
@@ -203,7 +227,7 @@ const NavbarScreen = () => {
         <button
           type="button"
           onClick={() => handleNavClick("/")}
-          className="font-bold text-base md:text-lg tracking-tight hover:opacity-75 transition-opacity"
+          className="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest hover:opacity-75 transition-opacity"
           data-cursor-pointer
         >
           {personalInfo.name}
@@ -222,14 +246,15 @@ const NavbarScreen = () => {
         </button>
       </div>
 
-      {/* Center Menu Rows: Strictly 4 Items (Projects, Skills, About Me, Contact) */}
+      {/* Center Menu Rows: 4 Items */}
       <nav
         aria-label="Full screen navigation"
-        className="relative z-10 flex flex-col justify-center w-full my-auto"
+        className="menu-nav relative z-10 flex flex-col justify-center w-full my-auto"
       >
         {navLinks.map((link) => (
           <div
             key={link.label}
+            onMouseEnter={() => soundEngine.playTick()}
             className="menu-row relative border-t border-white/20 last:border-b overflow-hidden"
           >
             <button
@@ -238,17 +263,14 @@ const NavbarScreen = () => {
               className="menu-row-inner w-full py-5 sm:py-6 md:py-7 px-6 md:px-10 flex items-center justify-center relative group text-center focus:outline-none"
               data-cursor-pointer
             >
-              {/* Default Centered Display Title */}
               <span className="font-display text-[clamp(2.5rem,7.8vh,6.25rem)] font-bold uppercase leading-[0.88] tracking-tight text-white">
                 {link.label}
               </span>
 
-              {/* Small Index Badge on Left (Desktop) */}
               <span className="hidden sm:inline-block absolute left-6 md:left-10 font-mono text-xs text-white/40">
                 {link.badge}
               </span>
 
-              {/* K72-Inspired Hover Marquee Strip */}
               <div
                 aria-hidden="true"
                 className="menu-marquee-strip absolute inset-0 bg-[#f5f5f5] text-black flex items-center overflow-hidden pointer-events-none"
@@ -275,9 +297,30 @@ const NavbarScreen = () => {
 
       {/* Bottom Metadata & Social Strip */}
       <div className="menu-chrome relative z-10 px-6 py-5 md:px-10 md:py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-white/10">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-white/60">
-          <i className="ri-global-line text-sm" aria-hidden="true" />
-          {isMenuOpen && <MenuClock />}
+        <div className="flex flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-widest text-white/60">
+          <span className="inline-flex items-center gap-2">
+            <i className="ri-global-line text-sm" aria-hidden="true" />
+            {isMenuOpen && <MenuClock />}
+          </span>
+          <button
+            type="button"
+            onClick={toggleSound}
+            className="px-2.5 py-1 border border-white/20 text-[10px] hover:border-white hover:text-white transition-colors"
+            data-cursor-pointer
+          >
+            SOUND: {soundEnabled ? "ON" : "OFF"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu();
+              setTimeout(() => openPalette(), 500);
+            }}
+            className="px-2.5 py-1 border border-white/20 text-[10px] hover:border-white hover:text-white transition-colors"
+            data-cursor-pointer
+          >
+            ⌘K TERMINAL
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-6 text-xs font-semibold uppercase tracking-widest">
