@@ -35,9 +35,9 @@ export const portfolioData = {
     },
     {
       label: "About Me",
-      href: "#about",
+      href: "/about",
       marqueeText: "Behind The Code",
-      secondaryText: "Detail & Speed",
+      secondaryText: "Scroll Story",
       badge: "03",
       previewImage: "/images/portrait.jpg",
     },

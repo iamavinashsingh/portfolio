@@ -188,9 +188,15 @@ const About = () => {
           {/* Action Pills */}
           <div className="about-reveal mt-8 flex flex-wrap gap-4">
             <Button
+              label="Explore Story"
+              onClick={() => navigateWithTransition("/about")}
+              variant="filled"
+              icon={<i className="ri-arrow-right-up-line text-sm" />}
+            />
+            <Button
               label="Let's Talk"
               onClick={() => navigateWithTransition("/contact")}
-              variant="filled"
+              variant="outline"
             />
             <Button
               label="LinkedIn"

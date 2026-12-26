@@ -184,13 +184,14 @@ const CommandPalette = () => {
       },
       {
         id: "go-about",
-        label: "Jump to About Me",
-        hint: "#about",
-        category: "Section",
-        keywords: "about me hbtu cricket games bio",
+        label: "Explore Story (About Me)",
+        hint: "/about",
+        category: "Navigate",
+        keywords:
+          "about me scroll story journey hbtu core 2 duo blink tech gruner unstop",
         run: () => {
           closePalette();
-          navigateWithTransition("#about");
+          navigateWithTransition("/about");
         },
       },
       ...projects.map((p) => ({
