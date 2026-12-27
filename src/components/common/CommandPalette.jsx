@@ -3,7 +3,7 @@ import { portfolioData } from "../../data/portfolioData";
 import { useAppState, useTransitionContext } from "../../context/hooks";
 import { soundEngine } from "../../utils/sound";
 
-const { personalInfo, projects, experience, skills } = portfolioData;
+const { personalInfo, about, projects, experience, skills } = portfolioData;
 
 function getQuickFact(query) {
   const q = query.trim().toLowerCase();
@@ -65,19 +65,65 @@ function getQuickFact(query) {
     };
   }
 
+  if (
+    q.includes("village") ||
+    q.includes("sanctuary") ||
+    q.includes("cleanyourtv") ||
+    q.includes("tv")
+  ) {
+    return {
+      tag: "OPEN SOURCE // CLEAN YOUR TV PR #5217",
+      answer:
+        "Village Sanctuary (2026) is an open-source Android TV DreamService pixel-art screensaver (320×180, zero per-frame allocations, 30 fps at ~10.3 MB PSS on a 1 GB Mi TV 4A) with sunrise/sunset palettes and Open-Meteo weather sync.",
+    };
+  }
+
+  if (
+    q.includes("movie") ||
+    q.includes("graphrag") ||
+    q.includes("neo4j") ||
+    q.includes("pinecone")
+  ) {
+    return {
+      tag: "PROJECT // GRAPHRAG MOVIE ENGINE",
+      answer:
+        "GraphRAG Movie Engine (2026) pairs Neo4j relational graphs with Pinecone vector search, Next.js, and LangChain.js to route factual, similarity, and descriptive queries accurately.",
+    };
+  }
+
+  if (
+    q.includes("pothole") ||
+    q.includes("smart city") ||
+    q.includes("yolo")
+  ) {
+    return {
+      tag: "PROJECT // AI-SMART CITY",
+      answer:
+        "AI-Smart City (2026) uses React 19, FastAPI, YOLOv12, OpenCV, Cloudinary, and MongoDB Atlas for real-time crowdsourced pothole detection and municipal heatmaps.",
+    };
+  }
+
   if (q.includes("cabzy")) {
     return {
       tag: "PROJECT // CABZY",
       answer:
-        "CABZY (2025) is a full-stack taxi booking & dispatch platform built with React, Node.js, and MongoDB.",
+        "CABZY (2025) is a pre-AI full-stack MERN ride-hailing platform with dual JWT auth, WebSockets, HERE Maps, and dynamic fare calculation.",
     };
   }
 
-  if (q.includes("prepace")) {
+  if (q.includes("placement") || q.includes("c++")) {
     return {
-      tag: "PROJECT // PREPACE",
+      tag: "PROJECT // PLACEMENT PREDICTOR",
       answer:
-        "PrepAce (2025) is an AI-powered interview practice platform built with React, Tailwind CSS, and the Gemini API.",
+        "Placement Predictor (2026) is a modern C++17 neural network built from scratch with multi-threaded SGD and a distributed Parameter Server mode.",
+    };
+  }
+
+  if (q.includes("spylt")) {
+    return {
+      tag: "PROJECT // SPYLT",
+      answer:
+        "Spylt (2026) is an Awwwards-style motion frontend showcase built with React 19, Tailwind CSS v4, and GSAP ScrollTrigger.",
     };
   }
 
@@ -85,7 +131,7 @@ function getQuickFact(query) {
     return {
       tag: "PROJECT // OCHI",
       answer:
-        "Ochi (2024) is an interactive kinetic UI showcase recreating smooth GSAP scroll choreography and Framer Motion interactions.",
+        "Ochi (2025) is an interactive agency frontend clone built with React, Tailwind CSS, Framer Motion, and Locomotive Scroll.",
     };
   }
 
@@ -273,6 +319,20 @@ const CommandPalette = () => {
           navigateWithTransition(`/projects/${p.id}`);
         },
       })),
+      {
+        id: "download-resume",
+        label: "Download Resume (PDF)",
+        hint: "PDF",
+        category: "Action",
+        keywords: "resume cv pdf download hire",
+        run: () => {
+          closePalette();
+          const a = document.createElement("a");
+          a.href = about.resumeLink;
+          a.download = "Resume_Avinash_Singh_FullStack.pdf";
+          a.click();
+        },
+      },
       {
         id: "copy-email",
         label: copiedNotice

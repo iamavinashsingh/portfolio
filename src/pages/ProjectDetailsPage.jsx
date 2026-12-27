@@ -76,72 +76,6 @@ const CabzyDispatchDemo = () => {
   );
 };
 
-const PrepAceRubricDemo = () => {
-  const [role, setRole] = useState("Frontend React");
-  const prompts = {
-    "Frontend React": {
-      question:
-        "Explain how you prevent unnecessary re-renders when streaming tokens at 30fps in React.",
-      rubric: "Memoized Message Boundary · Batched State · Ref Scrolling",
-      score: "94 / 100",
-    },
-    "GenAI / RAG": {
-      question:
-        "How do you handle chunk overlap and metadata filtering when hybrid-searching technical docs?",
-      rubric: "Semantic + BM25 Fusion · Context Grounding · Citation Guardrails",
-      score: "96 / 100",
-    },
-    "Backend API": {
-      question:
-        "Design an idempotent webhook ingestion queue tolerating transient downstream timeouts.",
-      rubric: "Idempotency Key · Dead-Letter Retry · Backoff Budget",
-      score: "92 / 100",
-    },
-  };
-  const active = prompts[role];
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="font-mono text-[11px] uppercase tracking-widest text-white/55">
-          Interactive Sandbox // Adaptive Prompt &amp; Rubric Matrix
-        </span>
-        <span className="font-mono text-[11px] uppercase tracking-widest text-white/80 tabular-nums">
-          BENCHMARK {active.score}
-        </span>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {Object.keys(prompts).map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => {
-              soundEngine.playTick();
-              setRole(key);
-            }}
-            className={`px-3.5 py-1.5 rounded-full border font-mono text-[10px] uppercase tracking-wider transition-colors ${
-              role === key
-                ? "bg-white text-black border-white font-semibold"
-                : "border-white/20 text-white/70 hover:border-white/60"
-            }`}
-            data-cursor-pointer
-          >
-            {key}
-          </button>
-        ))}
-      </div>
-      <div className="pt-3 border-t border-white/10 space-y-2">
-        <p className="text-sm text-white/85 leading-relaxed">
-          “{active.question}”
-        </p>
-        <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
-          Evaluation Signals: {active.rubric}
-        </p>
-      </div>
-    </div>
-  );
-};
-
 const OchiMotionDemo = () => {
   const [curveKey, setCurveKey] = useState("expo");
   const [atEnd, setAtEnd] = useState(false);
@@ -348,15 +282,20 @@ const ProjectDetailsPage = () => {
           <ProjectVisual key={project.id} project={project} />
         </div>
 
-        {/* Interactive Case Study Sandbox */}
-        <div
-          onMouseMove={handleSpotlightMove}
-          className="spotlight-card detail-reveal mt-8 border border-white/15 bg-neutral-950/75 p-6 sm:p-8"
-        >
-          {project.id === "proj-1" && <CabzyDispatchDemo />}
-          {project.id === "proj-2" && <PrepAceRubricDemo />}
-          {project.id === "proj-3" && <OchiMotionDemo />}
-        </div>
+        {/* Interactive Case Study Sandbox (for projects with live demos) */}
+        {(project.id === "proj-cabzy" ||
+          project.id === "proj-ochi" ||
+          project.id === "proj-spylt") && (
+          <div
+            onMouseMove={handleSpotlightMove}
+            className="spotlight-card detail-reveal mt-8 border border-white/15 bg-neutral-950/75 p-6 sm:p-8"
+          >
+            {project.id === "proj-cabzy" && <CabzyDispatchDemo />}
+            {(project.id === "proj-ochi" || project.id === "proj-spylt") && (
+              <OchiMotionDemo />
+            )}
+          </div>
+        )}
 
         {/* Architectural Breakdown: Challenge -> Stack Decision -> Outcome */}
         <div className="detail-reveal mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -404,12 +343,30 @@ const ProjectDetailsPage = () => {
           </div>
 
           <div className="flex flex-wrap gap-4">
-            <Button
-              label="View Live"
-              href={project.links.live}
-              variant="filled"
-              icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
-            />
+            {project.links.live && (
+              <Button
+                label="View Live"
+                href={project.links.live}
+                variant="filled"
+                icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
+              />
+            )}
+            {project.links.pr && (
+              <Button
+                label="View PR #5217"
+                href={project.links.pr}
+                variant="filled"
+                icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
+              />
+            )}
+            {project.links.demo && (
+              <Button
+                label="Watch Demo"
+                href={project.links.demo}
+                variant="outline"
+                icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
+              />
+            )}
             <Button
               label="Source Code"
               href={project.links.github}

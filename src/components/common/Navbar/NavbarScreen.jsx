@@ -274,7 +274,7 @@ const NavbarScreen = () => {
         <button
           type="button"
           onClick={() => handleNavClick("/")}
-          className="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest hover:opacity-75 transition-opacity"
+          className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight leading-none hover:opacity-75 transition-opacity"
           data-cursor-pointer
         >
           {personalInfo.name}

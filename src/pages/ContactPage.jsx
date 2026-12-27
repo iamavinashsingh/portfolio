@@ -6,7 +6,7 @@ import { soundEngine } from "../utils/sound";
 import Button from "../components/common/Button";
 import Icon from "../components/ui/Icon";
 
-const { personalInfo } = portfolioData;
+const { personalInfo, about } = portfolioData;
 const FORM_ENDPOINT = import.meta.env.VITE_CONTACT_FORM_ENDPOINT || "";
 
 /**
@@ -184,7 +184,16 @@ const ContactPage = () => {
               <div>Remote &amp; Relocation Open</div>
             </div>
 
-            <div className="pt-6 border-t border-white/15">
+            <div className="pt-6 border-t border-white/15 flex flex-col items-start gap-4">
+              <a
+                href={about.resumeLink}
+                download="Resume_Avinash_Singh_FullStack.pdf"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-white hover:opacity-75 transition-opacity"
+                data-cursor-pointer
+              >
+                <span>Download Resume PDF</span>
+                <Icon name="ri-arrow-down-line" className="text-xs" />
+              </a>
               <button
                 type="button"
                 onClick={() => navigateWithTransition("/lab")}

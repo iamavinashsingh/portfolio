@@ -13,7 +13,7 @@ import Icon from "../ui/Icon";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const { projects } = portfolioData;
+const featuredProjects = portfolioData.projects.filter((p) => p.featured);
 
 const ProjectPreviewCard = ({ project, velocityRef, isActive }) => {
   return (
@@ -194,7 +194,7 @@ const ProjectList = () => {
   }, []);
 
   const activeProject =
-    hoveredIndex !== null ? projects[hoveredIndex] : projects[0];
+    hoveredIndex !== null ? featuredProjects[hoveredIndex] : featuredProjects[0];
 
   return (
     <section
@@ -240,7 +240,7 @@ const ProjectList = () => {
         className="flex flex-col will-change-transform"
         onMouseLeave={handleListLeave}
       >
-        {projects.map((project, index) => {
+        {featuredProjects.map((project, index) => {
           const isDimmed = hoveredIndex !== null && hoveredIndex !== index;
           const isOchi = project.title.toLowerCase() === "ochi";
 
@@ -271,7 +271,7 @@ const ProjectList = () => {
                   data-cursor-label="CASE STUDY"
                 >
                   <div className="flex items-center gap-5">
-                    <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl uppercase font-bold tracking-tighter text-[#a3a3a3] group-hover:text-white md:group-hover:translate-x-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+                    <h2 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl uppercase font-bold tracking-tighter text-[#a3a3a3] group-hover:text-white md:group-hover:translate-x-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
                       {project.title}
                     </h2>
                     {isOchi && (
@@ -293,7 +293,7 @@ const ProjectList = () => {
                   <span className="text-sm font-mono text-white/70">
                     {project.year}
                   </span>
-                  {project.links?.live && (
+                  {project.links?.live ? (
                     <a
                       href={project.links.live}
                       target="_blank"
@@ -306,7 +306,19 @@ const ProjectList = () => {
                       <span>Live</span>
                       <Icon name="ri-arrow-right-up-line" className="text-xs" />
                     </a>
-                  )}
+                  ) : project.links?.pr ? (
+                    <a
+                      href={project.links.pr}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${project.title} pull request`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-white/20 text-[10px] font-mono uppercase tracking-widest text-white/70 hover:bg-white hover:text-black hover:border-white transition-colors"
+                      data-cursor-pointer
+                    >
+                      <span>PR ↗</span>
+                    </a>
+                  ) : null}
                 </div>
               </div>
 

@@ -46,7 +46,7 @@ const ArchiveCardVisual = ({ project }) => {
         <span>{project.category}</span>
         <span>{project.year}</span>
       </div>
-      <span className="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white/80">
+      <span className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight leading-[0.95] text-white/80">
         {project.title}
       </span>
       <span className="text-xs font-mono text-white/50 uppercase">
@@ -211,15 +211,27 @@ const ProjectsPage = () => {
                   >
                     GitHub ↗
                   </a>
-                  <a
-                    href={project.links.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white/60 hover:text-white transition-colors"
-                    data-cursor-pointer
-                  >
-                    Live ↗
-                  </a>
+                  {project.links.live ? (
+                    <a
+                      href={project.links.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white/60 hover:text-white transition-colors"
+                      data-cursor-pointer
+                    >
+                      Live ↗
+                    </a>
+                  ) : project.links.pr ? (
+                    <a
+                      href={project.links.pr}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white/60 hover:text-white transition-colors"
+                      data-cursor-pointer
+                    >
+                      PR ↗
+                    </a>
+                  ) : null}
                 </div>
               </div>
             </article>

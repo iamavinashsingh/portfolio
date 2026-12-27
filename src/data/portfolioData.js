@@ -4,7 +4,7 @@ export const portfolioData = {
     role: "Full Stack Developer",
     location: "Based in India",
     coordinates: "26.45° N, 80.33° E",
-    availability: "Available for Freelance",
+    availability: "Open to Full-Time Roles",
     workPreference: "Work from Anywhere",
     contact: {
       email: "mailto:imavinashsingh2@gmail.com",
@@ -23,7 +23,7 @@ export const portfolioData = {
       marqueeText: "All Projects",
       secondaryText: "Full Stack & AI",
       badge: "01",
-      previewImage: "/images/projects/cabzy.jpg",
+      previewImage: "/images/projects/village-sanctuary.jpg",
     },
     {
       label: "Skills",
@@ -31,7 +31,7 @@ export const portfolioData = {
       marqueeText: "Core Capabilities",
       secondaryText: "Frontend to GenAI",
       badge: "02",
-      previewImage: "/images/projects/crypnew.jpg",
+      previewImage: "/images/projects/ochi.png",
     },
     {
       label: "About Me",
@@ -39,7 +39,7 @@ export const portfolioData = {
       marqueeText: "Behind The Code",
       secondaryText: "Scroll Story",
       badge: "03",
-      previewImage: "/images/portrait.jpg",
+      previewImage: "/images/avinash-stencil.png",
     },
     {
       label: "Contact",
@@ -75,8 +75,8 @@ export const portfolioData = {
       "When I step away from the terminal, you'll usually find me immersed in story-driven video games, analyzing cricket matches, or out on the field chasing a good game.",
       "My philosophy off-screen carries straight back into code: keep interfaces sharp, stay curious, and build experiences that genuinely bring joy to the people using them.",
     ],
-    portrait: "/images/portrait.jpg",
-    resumeLink: "/contact",
+    portrait: "/images/avinash-stencil.png",
+    resumeLink: "/Resume_Avinash_Singh_FullStack.pdf",
   },
 
   skills: [
@@ -143,67 +143,165 @@ export const portfolioData = {
 
   projects: [
     {
-      id: "proj-1",
+      id: "proj-village-sanctuary",
+      featured: true,
+      title: "Village Sanctuary",
+      year: "2026",
+      category: "Open Source",
+      tagline: "Live Pixel-Art Android TV Screensaver · CleanYourTV PR #5217",
+      description:
+        "Standalone Android TV DreamService screensaver and Home module card contributed via open PR #5217 to CleanYourTV (66.9k★). Renders a handcrafted 320×180 Indian countryside pixel-art scene at 30 fps with zero per-frame allocations, real sunrise/sunset lighting, and Open-Meteo weather sync.",
+      challenge:
+        "Running a rich animated pixel-art landscape with dynamic lighting, clouds, rain ripples, lightning, and wind physics smoothly on legacy 1 GB RAM Android TVs without GC pauses or background overhead.",
+      stackDecision:
+        "Engineered a zero-allocation 320×180 Java Canvas renderer with nearest-neighbor scaling (setFilterBitmap(false)), keyless 35-minute Open-Meteo sync cached in SharedPreferences with seasonal offline fallback, and D-pad preview controls.",
+      outcome:
+        "Profiled on a Xiaomi Mi TV 4A (Android TV 9, Mali-450, 991 MB RAM) at 30.0 fps (~18.6–20.6 ms/frame, ~10.3 MB PSS), 0 frames rendered when backgrounded, and 7/7 passing unit tests across +4,087 lines in 33 files.",
+      techStack: ["Java", "Android TV", "Pixel Art", "Open-Meteo"],
+      links: {
+        live: null,
+        github:
+          "https://github.com/iamavinashsingh/cleanyourtv/tree/feat/village-sanctuary-addon",
+        pr: "https://github.com/Gathin23/cleanyourtv/pull/5217",
+      },
+      image: "/images/projects/village-sanctuary.jpg",
+      video: null,
+    },
+    {
+      id: "proj-movie-engine",
+      featured: true,
+      title: "GraphRAG Movie Engine",
+      year: "2026",
+      category: "GenAI / RAG",
+      tagline: "Hybrid Neo4j + Pinecone Knowledge Engine",
+      description:
+        "Hybrid GraphRAG movie knowledge engine combining Neo4j relational graphs with Pinecone vector search. An LLM query classifier routes factual, semantic similarity, and descriptive entity queries to reduce hallucinations.",
+      challenge:
+        "Standard vector-only RAG fails on multi-hop relational queries, counts, and entity summaries while blurring fuzzy vibe searches with exact factual lookups.",
+      stackDecision:
+        "Paired Next.js and LangChain.js with dual memories: Neo4j backed by JSON-planned safe Cypher templates for factual queries, and Pinecone with 1024-dim Hugging Face embeddings (mxbai-embed-large-v1) plus LLM semantic re-ranking.",
+      outcome:
+        "Deployed a live hybrid retrieval pipeline on Vercel that routes factual, similarity, and descriptive entity questions cleanly with modular ingestion scripts.",
+      techStack: ["Next.js", "LangChain", "Neo4j", "Pinecone", "GraphRAG"],
+      links: {
+        live: "https://movie-recommendation-gray.vercel.app",
+        github: "https://github.com/iamavinashsingh/movie-recommendation",
+      },
+      image: "/images/projects/movie-engine.jpg",
+      video: null,
+    },
+    {
+      id: "proj-ai-smart-city",
+      featured: true,
+      title: "AI-Smart City",
+      year: "2026",
+      category: "Computer Vision",
+      tagline: "Crowdsourced Pothole Detection & Municipal Heatmap",
+      description:
+        "Edge-to-cloud road degradation platform powered by YOLOv12 computer vision. Citizens capture road hazards with GPS coordinates, triggering bounding-box detection, severity scoring, and a live municipal heatmap.",
+      challenge:
+        "Cities discover potholes reactively through manual surveys without centralized GPS coordinates or severity rankings to prioritize road repairs.",
+      stackDecision:
+        "Decoupled a React 19 + Vite + Leaflet scan and admin dashboard from a FastAPI backend running Ultralytics YOLOv12 inference, OpenCV overlays, Cloudinary compression, and MongoDB Atlas geospatial storage.",
+      outcome:
+        "Shipped an end-to-end citizen scan flow and municipal command center classifying Critical-to-Low road hazards on an interactive city heatmap.",
+      techStack: ["React", "FastAPI", "YOLOv12", "MongoDB"],
+      links: {
+        live: "https://ai-smart-city-sigma.vercel.app",
+        github: "https://github.com/iamavinashsingh/ai-smart-city",
+      },
+      image: "/images/projects/ai-smart-city.jpg",
+      video: null,
+    },
+    {
+      id: "proj-cabzy",
+      featured: false,
       title: "CABZY",
       year: "2025",
       category: "Full Stack",
-      tagline: "A Taxi Service Platform",
+      tagline: "Full-Stack Ride-Hailing Platform (MERN)",
       description:
-        "Full-stack ride-hailing web application handling live booking flows, fare calculation, driver dispatching, and route status updates.",
+        "Pre-AI full-stack MERN taxi booking platform connecting riders and captains with dual JWT authentication, WebSocket ride matching, HERE Maps integration, distance-based pricing, and trip history.",
       challenge:
-        "Coordinating real-time passenger ride requests, fare calculation, and driver dispatch states cleanly without race conditions or sluggish booking UI.",
+        "Coordinating separate rider and captain auth, real-time ride dispatch states, and live map routes over WebSockets without race conditions or state drift.",
       stackDecision:
-        "Paired React state transitions with a Node.js + Express API backed by MongoDB geospatial and ride-status schemas for predictable state updates.",
+        "Separated Frontend and Backend services using React, Node.js, Express, MongoDB, WebSockets, JWT authentication, and HERE Maps API.",
       outcome:
-        "Delivered an end-to-end ride booking experience with live dispatch status, instant route pricing, and clean mobile-first responsiveness.",
-      techStack: ["React", "Node.js", "MongoDB"],
+        "Delivered a complete rider/captain booking and trip history flow deployed on Render with a walkthrough demo video and test credentials.",
+      techStack: ["React", "Node.js", "MongoDB", "WebSockets"],
       links: {
         live: "https://cabzy-taxi-service-frontend.onrender.com",
-        github: "https://github.com/iamavinashsingh/cabzy",
+        github: "https://github.com/iamavinashsingh/CABZY-Taxi-Service",
+        demo: "https://drive.google.com/file/d/1amAReByLrouy9o7CT8Ag38IDiLieICEL/view?usp=sharing",
       },
       image: "/images/projects/cabzy.jpg",
       video: null,
     },
     {
-      id: "proj-2",
-      title: "PrepAce",
-      year: "2025",
-      category: "AI Platform",
-      tagline: "An AI-based Interview Platform",
+      id: "proj-placement-predictor",
+      featured: false,
+      title: "Placement Predictor",
+      year: "2026",
+      category: "Systems / C++",
+      tagline: "From-Scratch C++17 Neural Network",
       description:
-        "Interactive AI interview simulation platform powered by Gemini, generating role-specific prompts and structured feedback in real time.",
+        "Neural network built from scratch in modern C++17 classifying students into 10 placement tiers from DSA, Projects, IQ, CGPA, and Attendance — showcasing multi-threaded training and parameter-server distribution.",
       challenge:
-        "Turning open-ended LLM interview conversations into structured, low-latency mock sessions with actionable candidate evaluation.",
+        "Implementing forward/backward propagation, normalization, memory safety, checkpointing, and parallel SGD from scratch without PyTorch or TensorFlow.",
       stackDecision:
-        "Built modular Gemini API prompt pipelines with structured JSON scoring paired with a calm, distraction-free React + Tailwind CSS interface.",
+        "Designed a modular C++17 OOP engine supporting local multi-threaded mini-batch SGD and a --distributed Parameter Server mode across worker threads with binary weight/scaler serialization.",
       outcome:
-        "Enabled candidates to practice tailored technical & behavioral interviews with instant strengths, gaps, and follow-up question loops.",
-      techStack: ["React", "Tailwind CSS", "Gemini API"],
+        "Translated ML mathematics directly into cache-conscious, fault-tolerant C++ systems code with CLI training and inference workflows.",
+      techStack: ["C++17", "System Design", "Multithreading"],
       links: {
-        live: "https://crypnew.vercel.app",
-        github: "https://github.com/iamavinashsingh/prepace",
+        live: null,
+        github: "https://github.com/iamavinashsingh/placement_predictor",
       },
-      image: "/images/projects/crypnew.jpg",
+      image: null,
       video: null,
     },
     {
-      id: "proj-3",
-      title: "Ochi",
-      year: "2024",
-      category: "Interactive UI",
-      tagline: "Ochi Design Clone",
+      id: "proj-spylt",
+      featured: false,
+      title: "Spylt",
+      year: "2026",
+      category: "Frontend",
+      tagline: "Awwwards-Style GSAP Motion Showcase",
       description:
-        "High-craft interactive frontend showcase recreating kinetic typography, eye-tracking visuals, and smooth scroll choreography.",
+        "Interactive single-page motion showcase built with React 19, Tailwind CSS v4, and GSAP ScrollTrigger — exploring parallax depth, clip-path reveals, pinned video sections, and staggered typography.",
       challenge:
-        "Synchronizing smooth scroll physics, playful eye-tracking vectors, and layered section transitions at a locked 60fps across screen sizes.",
+        "Synchronizing pinned sections, scroll-driven clip-path reveals, and staggered text timelines smoothly across desktop and mobile viewports.",
       stackDecision:
-        "Orchestrated GSAP scroll choreography alongside Framer Motion transitions inside a tightly optimized React + Tailwind component system.",
+        "Built on React 19, Vite, and Tailwind CSS v4 driven by GPU-friendly GSAP timelines and ScrollTrigger pinning.",
       outcome:
-        "Achieved ultra-fluid interactive motion with responsive cursor tracking, rhythmic marquee pacing, and sharp editorial typography.",
-      techStack: ["React", "GSAP", "Framer Motion"],
+        "Delivered a responsive, high-fluidity scroll choreography showcase deployed live on Vercel.",
+      techStack: ["React", "Tailwind CSS", "GSAP"],
+      links: {
+        live: "https://spylt-frontend.vercel.app",
+        github: "https://github.com/iamavinashsingh/spylt-frontend",
+      },
+      image: "/images/projects/spylt.jpg",
+      video: null,
+    },
+    {
+      id: "proj-ochi",
+      featured: false,
+      title: "Ochi",
+      year: "2025",
+      category: "Frontend",
+      tagline: "Interactive Agency Frontend Clone",
+      description:
+        "Interactive frontend clone of the Ochi Design agency site featuring trigonometry-driven cursor-tracking eyes, infinite marquees, hover typography transitions, and Locomotive Scroll parallax.",
+      challenge:
+        "Keeping smooth scroll physics, real-time cursor trigonometry, and layered section transitions responsive and fluid across screen sizes.",
+      stackDecision:
+        "Paired React 18, Vite, and Tailwind CSS with Framer Motion 10 and Locomotive Scroll 5.",
+      outcome:
+        "Delivered crisp 60fps agency-style frontend motion deployed live on Netlify.",
+      techStack: ["React", "Tailwind CSS", "Framer Motion"],
       links: {
         live: "https://ochi-clone-here.netlify.app/",
-        github: "https://github.com/iamavinashsingh/ochi",
+        github: "https://github.com/iamavinashsingh/Ochi-Clone",
       },
       image: "/images/projects/ochi.png",
       video: null,

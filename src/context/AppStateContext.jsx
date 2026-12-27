@@ -15,8 +15,8 @@ function isTypingElement(target) {
 }
 
 export function AppStateProvider({ children }) {
-  // Opt-in by default so browsers never throw suspended AudioContext warnings
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  // Enabled by default across all links, buttons, and interactive sections
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [isXrayPinned, setIsXrayPinned] = useState(false);
   const [isXrayHeld, setIsXrayHeld] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -58,6 +58,44 @@ export function AppStateProvider({ children }) {
   const togglePalette = useCallback(() => {
     setIsPaletteOpen((prev) => !prev);
     soundEngine.playTick();
+  }, []);
+
+  // Global delegated hover & click sound effects across every interactive element site-wide
+  useEffect(() => {
+    const INTERACTIVE_SELECTOR =
+      "a, button, [role='button'], [role='tab'], [data-cursor-pointer], .timeline-row";
+    let lastHovered = null;
+
+    const onPointerOver = (e) => {
+      const target = e.target.closest?.(INTERACTIVE_SELECTOR);
+      if (!target) {
+        lastHovered = null;
+        return;
+      }
+      if (target === lastHovered) return;
+      lastHovered = target;
+
+      if (target.matches?.(".timeline-row")) {
+        soundEngine.playTick(780);
+      } else if (target.tagName === "A") {
+        soundEngine.playTick(1280);
+      } else {
+        soundEngine.playTick(1080);
+      }
+    };
+
+    const onPointerDown = (e) => {
+      if (e.target.closest?.(INTERACTIVE_SELECTOR)) {
+        soundEngine.playClick();
+      }
+    };
+
+    window.addEventListener("pointerover", onPointerOver, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => {
+      window.removeEventListener("pointerover", onPointerOver);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
   }, []);
 
   // Global keyboard shortcuts: Cmd/Ctrl+K for Command Palette, hold X for Blueprint X-Ray

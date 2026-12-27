@@ -1,9 +1,9 @@
-import ComicScrollExperience from "../components/about/ComicScrollExperience";
+import CinemaStoryStage from "../components/about/CinemaStoryStage";
 
 const AboutPage = () => {
   return (
-    <div data-blueprint="AboutGraphicNovel" className="relative bg-black text-white">
-      <ComicScrollExperience />
+    <div data-blueprint="AboutCinemaFilm" className="relative bg-black text-white">
+      <CinemaStoryStage />
     </div>
   );
 };

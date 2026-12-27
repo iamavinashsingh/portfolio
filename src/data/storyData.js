@@ -1,169 +1,99 @@
-export const COMIC_STORY_META = {
-  eyebrow: "KANPUR MONOGRAPH // EDITION IV",
-  titleLines: ["FROM STEEL", "TO SILICON"],
-  subtitle: "THE STORYBOOK CHRONICLE OF AVINASH SINGH",
-  chapterCount: "07 CHAPTERS",
-  factsNotice: "CIVIL TO FULL STACK & GEN AI · VERIFIED JOURNEY",
+export const CINEMA_META = {
+  eyebrow: "KANPUR — NOIDA // 2022–2026",
+  titleTop: "FROM STEEL",
+  titleBottom: "TO SILICON",
+  subtitle: "A SCROLL FILM ABOUT AVINASH SINGH",
 };
 
-export const COMIC_CHAPTERS = [
-  {
-    id: "chapter-01",
-    index: "01",
-    label: "ORIGINS // STORM HORIZON",
-    theme: "dark",
-    mainPlate: "/images/comic/plate-01-opening.jpg",
-    mainAlt: "Monochrome woodcut illustration of Avinash facing storm clouds holding a cricket bat beside a gaming controller",
-    inset: {
-      src: "/images/comic/inset-bat-gamepad.jpg",
-      alt: "Close-up woodcut detail of cricket bat blade and controller",
-      badge: "ROOTS // PLAY",
-      aspect: "aspect-[4/3]",
-    },
-    captions: [
-      {
-        tone: "light",
-        text: "Before a single line of code, there was the field — cricket strategy, story-driven video games, and cinema frames that taught rhythm and grit.",
-      },
-      {
-        tone: "dark",
-        text: "Decent in academics, yet one JEE rank cutoff bent the trajectory — placing me into Civil Engineering at HBTU Kanpur.",
-      },
-    ],
-  },
-  {
-    id: "chapter-02",
-    index: "02",
-    label: "2022–2024 // HBTU CIVIL",
-    theme: "dark",
-    mainPlate: "/images/comic/plate-03-steps.jpg",
-    mainAlt: "Symmetrical monumental concrete bridge spans, staircases, and dark arched gateway",
-    portraitCutout: {
-      src: "/images/comic/plate-02-profile.jpg",
-      alt: "Monochrome side-profile woodcut portrait of Avinash Singh",
-      badge: "SUBJECT // HBTU",
-    },
-    inset: {
-      src: "/images/comic/inset-steps.jpg",
-      alt: "Detail of concrete steps and forward stride",
-      badge: "TWO QUIET YEARS",
-      aspect: "aspect-[4/3]",
-    },
-    captions: [
-      {
-        tone: "light",
-        text: "HBTU Kanpur (2022–2026 · CGPA 7.8). Two quiet years spent inside concrete labs and drafting halls, waiting for a spark.",
-      },
-      {
-        tone: "dark",
-        text: "Then third year arrived — and with it, my very first machine.",
-      },
-    ],
-  },
-  {
-    id: "chapter-03",
-    index: "03",
-    label: "3RD YEAR // CORE 2 DUO",
-    theme: "dark",
-    mainPlate: "/images/comic/plate-04-core2duo.jpg",
-    mainAlt: "Nocturnal dorm scene leaning over an old Core 2 Duo laptop with smoking cooling vents",
-    inset: {
-      src: "/images/comic/inset-hands-keys.jpg",
-      alt: "Close-up of clenched fingers over vintage keyboard and hot vent vapor",
-      badge: "INTEL CORE 2 DUO // 3 GB RAM",
-      aspect: "aspect-[16/10]",
-    },
-    specs: ["INTEL CORE 2 DUO", "3 GB RAM", "MERN STACK & DSA", "UNSTOP RANK #1"],
-    captions: [
-      {
-        tone: "light",
-        text: "An aging Intel Core 2 Duo with 3 GB RAM. Cooling vents smoking through midnight builds — teaching MERN Stack, sharpening DSA, and reaching Rank #1 on Unstop.",
-      },
-    ],
-  },
-  {
-    id: "chapter-04",
-    index: "04",
-    label: "FINAL YEAR // BLINK TECH",
-    theme: "dark",
-    isHoldGate: true,
-    mainPlate: "/images/comic/plate-05-hand-orb.jpg",
-    mainAlt: "Chiaroscuro woodcut hand clutching a white spark orb above a sleek laptop",
-    holdPrompt: "HOLD TO IGNITE UPGRADE",
-    holdCompleteTitle: "BLINK TECH INTERNSHIP · JUN–NOV 2025",
-    holdCompleteBody:
-      "Landed a paid AI & Full-Stack internship at Blink Tech in final year. Earned enough to retire the 3 GB relic, buy a real workstation, and engineer GenAI & RAG systems.",
-    captionsBefore:
-      "Final year broke the deadlock — a paid internship at Blink Tech followed by a hard-earned hardware upgrade.",
-  },
-  {
-    id: "chapter-05",
-    index: "05",
-    label: "2026 // SEALED GATES",
-    theme: "dark",
-    mainPlate: "/images/comic/plate-06-doors.jpg",
-    mainAlt: "Monolithic brutalist colonnade leading toward sealed steel portal doors",
-    eyesStrip: {
-      src: "/images/comic/plate-07-eyes-strip.jpg",
-      alt: "Wide monochrome woodcut close-up of locked-in eyes",
-    },
-    captions: [
-      {
-        tone: "light",
-        text: "Armed with internship delivery and GenAI pipelines, I applied relentlessly — only to run into hiring filters stamped 'CS ONLY'.",
-      },
-      {
-        tone: "dark",
-        text: "Graduated May 2026. Refused to wait idle — stepped onto the plant floor at Gruner Renewable Energies on June 1, 2026.",
-      },
-    ],
-  },
-  {
-    id: "chapter-06",
-    index: "06",
-    label: "7 MONTHS // GRUNER NOIDA",
-    theme: "paper",
-    mainPlate: "/images/comic/plate-08-gruner.jpg",
-    mainAlt: "Avinash in safety helmet inside Gruner renewable energy control room with dual telemetry screens",
-    inset: {
-      src: "/images/comic/inset-monitors.jpg",
-      alt: "Dual instrumentation screens displaying cross-discipline billing pipelines",
-      badge: "COPILOT + EXCEL AUTOMATION",
-      aspect: "aspect-[16/10]",
-    },
-    metrics: [
-      { label: "TENURE", value: "07 MONTHS ONSITE" },
-      { label: "SCOPE", value: "MECH · ELEC · CIVIL · IT" },
-      { label: "BILLING ACCURACY", value: "100%" },
-      { label: "ESTIMATION SPEED", value: "-20% TIME · -25% ERRORS" },
-    ],
-    captions: [
-      {
-        tone: "dark",
-        text: "Hired as a Civil Engineer — I owned whole-plant billing across Mechanical, Electrical, Civil, and IT, automating estimation pipelines with Excel and Copilot.",
-      },
-    ],
-  },
-  {
-    id: "chapter-07",
-    index: "07",
-    label: "DEC 2026 // THE RETURN",
-    theme: "dark",
-    mainPlate: "/images/comic/plate-09-vortex.jpg",
-    mainAlt: "Swirling woodcut storm vortex above fracturing stone columns as Avinash strides forward",
-    portrait: "/images/portrait.jpg",
-    captions: [
-      {
-        tone: "light",
-        text: "Seven months forged real industrial ownership. A 10-day break cleared the noise — settled, sharper, and stepping full-force back into software engineering.",
-      },
-    ],
-    finale: {
-      eyebrow: "NEXT CHAPTER BEGINS NOW",
-      headlineTop: "OPEN FOR WORK",
-      headlineBottom: "SDE · FULL STACK · GEN AI",
-      subcopy:
-        "Civil resilience fused with production MERN, Next.js, LangChain, Gemini, and automated workflows — ready to build on day one.",
-    },
-  },
+export const CINEMA_CHAPTERS = [
+  { id: "act-00", index: "00", label: "OPEN", progress: 0.01 },
+  { id: "act-01", index: "01", label: "ORIGINS", progress: 0.13 },
+  { id: "act-02", index: "02", label: "HBTU", progress: 0.25 },
+  { id: "act-03", index: "03", label: "3 GB", progress: 0.41 },
+  { id: "act-04", index: "04", label: "SPARK", progress: 0.54 },
+  { id: "act-05", index: "05", label: "GATES", progress: 0.67 },
+  { id: "act-06", index: "06", label: "PLANT", progress: 0.79 },
+  { id: "act-07", index: "07", label: "NOW", progress: 0.96 },
 ];
+
+export const CINEMA_SCENES = {
+  origins: {
+    plate: "/images/comic/plate-01-opening.jpg",
+    plateAlt: "Monochrome woodcut illustration of Avinash facing storm clouds with a cricket bat and gaming controller",
+    inset: "/images/comic/inset-bat-gamepad.jpg",
+    insetAlt: "Close-up woodcut of cricket bat blade and controller",
+    stamp: "KANPUR · 2022",
+    line1: "CRICKET. GAMES. CINEMA.",
+    line2: "One JEE rank bent the script.",
+  },
+  hbtu: {
+    plate: "/images/comic/plate-03-steps.jpg",
+    plateAlt: "Monumental concrete bridge spans and black archway at HBTU Kanpur",
+    profile: "/images/comic/plate-02-profile.jpg",
+    profileAlt: "Monochrome woodcut side profile of Avinash Singh",
+    stamp: "HBTU CIVIL · CGPA 7.8",
+    line1: "TWO QUIET YEARS.",
+    line2: "Wrong branch. Same ambition.",
+  },
+  grind: {
+    plate: "/images/comic/plate-04-core2duo.jpg",
+    plateAlt: "Nocturnal dorm room leaning over an overheating Intel Core 2 Duo laptop",
+    inset: "/images/comic/inset-hands-keys.jpg",
+    insetAlt: "Hands gripping vintage laptop keyboard beside smoking side vent",
+    stamp: "3RD YEAR · MERN & DSA",
+    line1: "THREE GIGS OF RAM.",
+    line2: "Zero excuses.",
+    terminalLines: [
+      "SYS: INTEL CORE 2 DUO",
+      "RAM: 99% // 3.0 GB",
+      "STATUS: BUILD FAILED",
+      "RANK: #1 // UNSTOP",
+    ],
+  },
+  spark: {
+    plate: "/images/comic/plate-05-hand-orb.jpg",
+    plateAlt: "Chiaroscuro woodcut hand pinching a white glowing spark orb above a sleek laptop",
+    stamp: "BLINK TECH · JUN–NOV 2025",
+    line1: "FINAL YEAR.",
+    line2: "Paid to build.",
+    unlockedTitle: "UPGRADE UNLOCKED",
+    unlockedCopy:
+      "Paid AI internship completed. Retired the 3 GB relic, bought a real workstation, and dove deep into GenAI, LangChain & RAG.",
+  },
+  gates: {
+    plate: "/images/comic/plate-06-doors.jpg",
+    plateAlt: "Dark brutalist stone colonnade ending at towering sealed steel doors",
+    eyes: "/images/comic/plate-07-eyes-strip.jpg",
+    eyesAlt: "Wide monochrome woodcut close-up of locked-in determined eyes",
+    stamp: "MAY 2026 · GRADUATED",
+    line1: "DOORS READ: CS ONLY.",
+    eyeLine: "STILL. NOT. STOPPING.",
+  },
+  plant: {
+    plate: "/images/comic/plate-08-gruner.jpg",
+    plateAlt: "Avinash in safety helmet inside Gruner Renewable Energies control room",
+    inset: "/images/comic/inset-monitors.jpg",
+    insetAlt: "Dual monitors running automated plant billing pipelines",
+    stamp: "GRUNER · JUN 1, 2026 · 7 MOS",
+    line1: "CIVIL ON PAPER.",
+    line2: "Automation on the floor.",
+    metrics: [
+      { value: "100%", label: "BILLING ACCURACY" },
+      { value: "-20%", label: "ESTIMATION TIME" },
+      { value: "-25%", label: "MANUAL ERRORS" },
+    ],
+  },
+  finale: {
+    plate: "/images/comic/plate-09-vortex.jpg",
+    plateAlt: "Swirling woodcut storm vortex above fracturing stone columns",
+    profile: "/images/comic/plate-02-profile.jpg",
+    profileAlt: "Monochrome woodcut portrait of Avinash Singh",
+    stamp: "DEC 2026 · RESET",
+    line1: "TEN DAYS OFF.",
+    line2: "Noise cleared.",
+    headlineTop: "OPEN FOR WORK",
+    headlineSub: "SDE · FULL STACK · GEN AI",
+    subcopy:
+      "Mechanical discipline from the plant floor. Production speed across MERN, Next.js, LangChain & Gemini.",
+  },
+};

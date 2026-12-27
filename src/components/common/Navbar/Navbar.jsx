@@ -41,15 +41,14 @@ const Navbar = () => {
     <header
       ref={navRef}
       style={{ opacity: isPreloaderDone ? 1 : 0 }}
-      className={`fixed top-0 left-0 w-full px-6 py-5 md:px-10 md:py-7 flex justify-between items-center z-40 mix-blend-difference text-white transition-opacity duration-300 ${
-        isMenuOpen ? "pointer-events-none opacity-0" : ""
-      }`}
+      className={`fixed top-0 left-0 w-full px-6 py-5 md:px-10 md:py-7 flex justify-between items-center z-40 mix-blend-difference text-white transition-opacity duration-300 ${isMenuOpen ? "pointer-events-none opacity-0" : ""
+        }`}
     >
-      {/* Brand (Mono Typography Matching Whole Site) */}
+      {/* Brand (Oswald Display Font Matching FULL STACK DEVELOPER) */}
       <button
         type="button"
         onClick={() => navigateWithTransition("/")}
-        className="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest text-left hover:opacity-75 transition-opacity"
+        className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight leading-none text-left hover:opacity-75 transition-opacity"
         data-cursor-pointer
       >
         {personalInfo.name}

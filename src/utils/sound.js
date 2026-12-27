@@ -5,13 +5,23 @@
 class SoundEngine {
   constructor() {
     this.ctx = null;
-    this.enabled = false;
+    this.enabled = true;
     this.brownBuffer = null;
     this.whiteBuffer = null;
     this.lastWhooshAt = 0;
     this.lastCharAt = 0;
     this.lastClickAt = 0;
+    this.lastTickAt = 0;
     this.unlockListeners = new Set();
+
+    if (typeof window !== "undefined") {
+      const onGesture = () => {
+        this.unlock();
+      };
+      window.addEventListener("pointerdown", onGesture, { passive: true });
+      window.addEventListener("keydown", onGesture, { passive: true });
+      window.addEventListener("touchstart", onGesture, { passive: true });
+    }
   }
 
   unlock() {
@@ -94,8 +104,14 @@ class SoundEngine {
     return ctx.state === "running";
   }
 
-  playTick(pitch = 1150) {
+  playTick(pitch = 1150, skipCooldown = false) {
     if (!this.canPlay()) return;
+    if (!skipCooldown) {
+      const perfNow = performance.now();
+      if (perfNow - this.lastTickAt < 65) return;
+      this.lastTickAt = perfNow;
+    }
+
     const ctx = this.ctx;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -148,7 +164,7 @@ class SoundEngine {
     const perfNow = performance.now();
     if (perfNow - this.lastClickAt < 55) return;
     this.lastClickAt = perfNow;
-    this.playTick(1420);
+    this.playTick(1420, true);
   }
 
   playThock() {

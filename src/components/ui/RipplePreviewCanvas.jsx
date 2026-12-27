@@ -108,8 +108,11 @@ function createPosterFallback(project) {
     fctx.fillText(project.year, BASE_W - 100, 64);
 
     fctx.fillStyle = "#ffffff";
-    fctx.font = "700 84px Oswald, sans-serif";
-    fctx.fillText(project.title.toUpperCase(), 44, 212);
+    const upperTitle = project.title.toUpperCase();
+    const fontSize =
+      upperTitle.length > 16 ? 50 : upperTitle.length > 11 ? 64 : 84;
+    fctx.font = `700 ${fontSize}px Oswald, sans-serif`;
+    fctx.fillText(upperTitle, 44, 206, BASE_W - 88);
 
     fctx.fillStyle = "rgba(255,255,255,0.7)";
     fctx.font = "400 22px sans-serif";

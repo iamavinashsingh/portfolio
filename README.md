@@ -7,19 +7,19 @@ Interactive monochrome portfolio built with **React 19**, **Vite 7**, **Tailwind
 
 ## Routes
 
-- `/` — Home (Hero, Velocity Marquee, Selected Works, Interactive Skills Blades, Experience Timeline, About)
-- `/projects` — Projects Archive with category filters
-- `/projects/:id` — Case study detail view
-- `/about` — Scroll-driven monochrome journey monograph (Civil → Intel Core 2 Duo → Unstop #1 → Blink Tech → Gruner → SDE return)
-- `/contact` — Serene Architectural Transmission Sheet
+- `/` — Home (Hero, Velocity Marquee, Top 3 Selected Works, Interactive Skills Blades, Experience Timeline, About)
+- `/projects` — All 7 curated projects with category filters (Village Sanctuary, GraphRAG Movie Engine, AI-Smart City, CABZY, Placement Predictor, Spylt, Ochi)
+- `/projects/:id` — Case study detail view with challenge, stack decision, and outcome breakdown
+- `/about` — Locked `100dvh` scroll-driven cinema story monograph (Civil → Intel Core 2 Duo → Unstop #1 → Blink Tech → Gruner → SDE return)
+- `/contact` — Direct inquiry sheet with resume download and clipboard brief fallback
 - `/lab` — Opt-in Orbit Lab Easter egg (monochrome Space Arena canvas)
 
 ## Tech Stack
 
 - **UI & Routing:** React 19, React Router 7, Tailwind CSS v4
-- **Typography:** Oswald (display), General Sans (self-hosted variable sans), System Monospace
-- **Motion & Scroll:** GSAP (`ScrollTrigger`), Lenis smooth scrolling
-- **Build & Lint:** Vite 7 (manual vendor chunks), ESLint 9
+- **Typography:** Oswald (display & brand mark), General Sans (self-hosted variable sans), System Monospace
+- **Motion & Audio:** GSAP (`ScrollTrigger`), Lenis smooth scrolling, procedural Web Audio SFX
+- **Build & Deploy:** Vite 7 (manual vendor chunks), ESLint 9, SPA rewrites (`vercel.json` & `public/_redirects`)
 
 ## Local Development
 
@@ -48,27 +48,30 @@ VITE_CONTACT_FORM_ENDPOINT=https://formspree.io/f/your-id
 
 ```text
 public/
-├── font/                  # Self-hosted General Sans variable WOFF2
+├── font/                              # Self-hosted General Sans variable WOFF2
 ├── images/
-│   ├── comic/             # Optimized monochrome story plates & insets
-│   ├── projects/          # Project preview visuals
+│   ├── comic/                         # Optimized monochrome story plates & insets
+│   ├── projects/                      # Project screenshots (Village Sanctuary, Movie Engine, AI-Smart City, CABZY, Spylt, Ochi)
+│   ├── avinash-stencil.png
 │   └── portrait.jpg
-├── avi-icon-dark.webp
-├── avi-icon-light.webp
+├── Resume_Avinash_Singh_FullStack.pdf
+├── _redirects                         # Netlify SPA fallback
+├── favicon.png
+├── favicon-light.png
 └── og-image.png
 
 src/
 ├── components/
-│   ├── about/             # ComicScrollExperience.jsx
-│   ├── common/            # Button, CommandPalette, Footer, Preloader, Navbar/
-│   ├── contact/           # SpaceArenaCanvas.jsx
-│   ├── home/              # Hero, ProjectList, Skills, Timeline, About
-│   ├── layout/            # Layout.jsx
-│   └── ui/                # Icon, CustomCursor, KineticHeadline, MarqueeRibbon, etc.
-├── context/               # AppStateContext, MenuContext, TransitionContext
-├── data/                  # portfolioData.js, storyData.js
-├── hooks/                 # useLenis.js, useTabTitle.js, useTime.js
-├── pages/                 # Home, ProjectsPage, ProjectDetailsPage, AboutPage, ContactPage, NotFoundPage
-├── styles/                # index.css, components.css, fonts.css
-└── utils/                 # animations.js, sound.js, stairTransition.js
+│   ├── about/                         # CinemaStoryStage.jsx, SceneAtmosphereCanvas.jsx
+│   ├── common/                        # Button, CommandPalette, Footer, Preloader, Navbar/
+│   ├── contact/                       # SpaceArenaCanvas.jsx
+│   ├── home/                          # Hero, ProjectList, Skills, Timeline, About
+│   ├── layout/                        # Layout.jsx
+│   └── ui/                            # Icon, CustomCursor, KineticHeadline, RipplePreviewCanvas, etc.
+├── context/                           # AppStateContext, MenuContext, TransitionContext
+├── data/                              # portfolioData.js, storyData.js
+├── hooks/                             # useLenis.js, useTabTitle.js, useTime.js
+├── pages/                             # Home, ProjectsPage, ProjectDetailsPage, AboutPage, ContactPage, LabPage, NotFoundPage
+├── styles/                            # index.css, components.css, fonts.css
+└── utils/                             # animations.js, asEmblem.js, sound.js, spotlight.js, stairTransition.js
 ```

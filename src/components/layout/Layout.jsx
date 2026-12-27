@@ -36,11 +36,6 @@ const Layout = () => {
       <Footer showIndex={isHome} compact={isCompactFooter} />
 
       <div className="film-grain" aria-hidden="true" />
-
-      <div className="grid-overlay px-6 md:px-10" aria-hidden="true">
-        <div className="grid-line" />
-        <div className="grid-line" />
-      </div>
     </div>
   );
 };

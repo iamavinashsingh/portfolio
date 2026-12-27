@@ -101,15 +101,14 @@ const About = () => {
         <div className="md:col-span-4 flex justify-center md:justify-start">
           <div
             ref={portraitWrapRef}
-            className="group w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-full bg-neutral-900 border border-white/15 overflow-hidden relative grayscale contrast-125 hover:grayscale-0 transition-all duration-700"
+            className="group w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-full bg-white border border-white/25 overflow-hidden relative transition-all duration-700"
             data-cursor-pointer
           >
-            <div className="absolute inset-0 bg-gradient-to-tr from-black/70 via-transparent to-white/5 z-10 pointer-events-none" />
             {!imgFailed && about.portrait ? (
               <img
                 src={about.portrait}
                 alt={`${personalInfo.name} portrait`}
-                className="w-full h-full object-cover object-[50%_14%] grayscale-[25%] contrast-[1.06] group-hover:grayscale-0 group-hover:scale-105 transition-[transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 loading="lazy"
                 onError={() => setImgFailed(true)}
               />
@@ -206,15 +205,16 @@ const About = () => {
               icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
             />
             <Button
+              label="Resume PDF"
+              href={about.resumeLink}
+              download="Resume_Avinash_Singh_FullStack.pdf"
+              variant="outline"
+              icon={<Icon name="ri-arrow-down-line" className="text-sm" />}
+            />
+            <Button
               label="Let's Talk"
               onClick={() => navigateWithTransition("/contact")}
               variant="outline"
-            />
-            <Button
-              label="LinkedIn"
-              href={personalInfo.contact.linkedin}
-              variant="outline"
-              icon={<Icon name="ri-arrow-right-up-line" className="text-sm" />}
             />
           </div>
         </div>

@@ -3,6 +3,7 @@ import Magnetic from "../ui/Magnetic";
 const Button = ({
   label = "Button",
   href,
+  download,
   variant = "filled",
   onClick,
   icon = null,
@@ -26,6 +27,7 @@ const Button = ({
       <Tag
         type={href ? undefined : "button"}
         href={href}
+        download={download}
         onClick={onClick}
         target={isExternal ? "_blank" : undefined}
         rel={isExternal ? "noopener noreferrer" : undefined}
