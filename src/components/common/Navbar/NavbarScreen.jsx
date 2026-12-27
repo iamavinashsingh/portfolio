@@ -21,23 +21,45 @@ gsap.registerPlugin(ScrollTrigger);
 
 const { navLinks = [], personalInfo } = portfolioData;
 
-const MarqueePill = ({ link }) => {
+const MarqueePill = ({
+  image,
+  badge,
+  cover = true,
+  pillBg = "#ffffff",
+  monoClass = "grayscale contrast-[1.22]",
+}) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (!link.previewImage || imgFailed) {
+  if (!image || imgFailed) {
     return (
-      <span className="inline-flex items-center justify-center w-24 sm:w-32 h-9 sm:h-11 rounded-full bg-black text-white text-xs font-mono uppercase tracking-widest shrink-0">
-        {link.badge}
+      <span className="inline-flex items-center justify-center w-[clamp(5.5rem,12vw,9rem)] h-[clamp(2.5rem,8vh,5.4rem)] rounded-full bg-black text-white text-xs font-mono uppercase tracking-widest shrink-0">
+        {badge}
+      </span>
+    );
+  }
+
+  if (!cover) {
+    return (
+      <span
+        style={{ backgroundColor: pillBg }}
+        className="inline-flex items-center justify-center w-[clamp(5.8rem,12vw,9.6rem)] h-[clamp(2.6rem,8.4vh,5.5rem)] rounded-full overflow-hidden shrink-0 border border-black/20 px-4 py-2 sm:px-5 sm:py-2.5"
+      >
+        <img
+          src={image}
+          alt=""
+          className={`w-full h-full object-contain ${monoClass}`}
+          onError={() => setImgFailed(true)}
+        />
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center justify-center w-24 sm:w-32 h-9 sm:h-11 rounded-full overflow-hidden bg-black shrink-0 border border-black/20">
+    <span className="inline-flex items-center justify-center w-[clamp(7.2rem,16vw,12.5rem)] h-[clamp(2.6rem,8.4vh,5.5rem)] rounded-full overflow-hidden bg-black shrink-0 border border-black/20">
       <img
-        src={link.previewImage}
+        src={image}
         alt=""
-        className="w-full h-full object-cover grayscale contrast-125"
+        className={`w-full h-full object-cover ${monoClass}`}
         onError={() => setImgFailed(true)}
       />
     </span>
@@ -107,141 +129,145 @@ const NavbarScreen = () => {
     pathnameRef.current = location.pathname;
   }, [location.pathname]);
 
+  // Kill any active timeline only on unmount so open→close never reverts mid-flight state
+  useEffect(() => {
+    return () => {
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
 
     const stairs = root.querySelectorAll(".menu-stair");
     const navWrap = root.querySelector(".menu-nav");
-    const rows = root.querySelectorAll(".menu-row-inner");
+    const rows = root.querySelectorAll(".menu-row");
     const chrome = root.querySelectorAll(".menu-chrome");
 
     if (prefersReducedMotion()) {
       gsap.set(root, { display: isMenuOpen ? "flex" : "none" });
       gsap.set(stairs, { yPercent: 0 });
       gsap.set(navWrap, { opacity: 1 });
-      gsap.set(rows, { rotateX: 0, opacity: 1, y: 0 });
+      gsap.set(rows, { rotateX: 0, opacity: 1 });
       gsap.set(chrome, { opacity: 1, y: 0 });
       return;
     }
 
     if (tlRef.current) {
       tlRef.current.kill();
+      tlRef.current = null;
     }
 
-    const ctx = gsap.context(() => {
-      if (isMenuOpen) {
-        hasMountedOpenRef.current = true;
-        const tl = gsap.timeline();
-        tlRef.current = tl;
+    if (isMenuOpen) {
+      const wasHidden = getComputedStyle(root).display === "none";
+      hasMountedOpenRef.current = true;
+      const tl = gsap.timeline();
+      tlRef.current = tl;
 
-        // Shared 8-column stair cover (0.66s) + 3D perspective menu reveal (>= 1.15s)
-        tl.set(root, { display: "flex", pointerEvents: "auto" })
-          .set(stairs, { yPercent: -100 })
-          .set(navWrap, { opacity: 1 })
-          .add(() => soundEngine.playSweep())
-          .set(rows, {
-            rotateX: -75,
-            y: 28,
-            opacity: 0,
-            transformOrigin: "50% 0%",
-          })
-          .set(chrome, { opacity: 0, y: 12 })
-          .to(stairs, STAIR_COVER_TWEEN)
-          .to(
-            rows,
-            {
-              rotateX: 0,
-              y: 0,
-              opacity: 1,
-              duration: 0.48,
-              stagger: 0.055,
-              ease: "power3.out",
-            },
-            0.52
-          )
-          .to(
-            chrome,
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.42,
-              ease: "power3.out",
-            },
-            0.66
-          );
-      } else if (hasMountedOpenRef.current) {
-        const targetHref = pendingHrefRef.current;
-        pendingHrefRef.current = null;
-
-        const tl = gsap.timeline({
-          onComplete: () => {
-            gsap.set(root, { display: "none", pointerEvents: "none" });
-            ScrollTrigger.refresh();
-            if (openPaletteAfterCloseRef.current) {
-              openPaletteAfterCloseRef.current = false;
-              openPalette();
-            }
-          },
-        });
-        tlRef.current = tl;
-
-        // Shared 8-column stair unveil (>= 1.05s total, exact same exit as page transitions)
-        tl.to(chrome, {
-          opacity: 0,
-          y: -10,
-          duration: 0.25,
-          ease: "power2.in",
-        })
-          .to(
-            navWrap,
-            {
-              opacity: 0,
-              duration: 0.28,
-              ease: "power2.in",
-            },
-            0
-          )
-          .to(
-            rows,
-            {
-              opacity: 0,
-              y: -16,
-              duration: 0.25,
-              stagger: 0.02,
-              ease: "power2.in",
-            },
-            0
-          )
-          .add(() => {
-            if (targetHref) {
-              if (targetHref.startsWith("/")) {
-                if (pathnameRef.current !== targetHref) {
-                  navigate(targetHref);
-                }
-                window.scrollTo(0, 0);
-                requestAnimationFrame(() => {
-                  smoothScrollTo(0, { immediate: true });
-                  ScrollTrigger.refresh();
-                });
-              } else {
-                if (pathnameRef.current !== "/") {
-                  navigate("/");
-                  window.scrollTo(0, 0);
-                }
-                requestAnimationFrame(() => {
-                  smoothScrollTo(targetHref, { immediate: true });
-                  ScrollTrigger.refresh();
-                });
-              }
-            }
-            soundEngine.playSweep();
-          }, 0.34)
-          .to(stairs, STAIR_UNVEIL_TWEEN, 0.38);
+      // K72 choreography: pure black stairs drop straight down while each row + top hairline
+      // hinges downward sequentially in 3D perspective (rotateX -90 → 0).
+      tl.set(root, { display: "flex", pointerEvents: "auto" });
+      if (wasHidden) {
+        tl.set(stairs, { yPercent: -100 });
       }
-    }, containerRef);
+      tl.set(navWrap, { opacity: 1 })
+        .add(() => soundEngine.playSweep())
+        .set(rows, {
+          rotateX: -90,
+          opacity: 0,
+          transformOrigin: "50% 0%",
+        })
+        .set(chrome, { opacity: 0, y: 10 })
+        .to(stairs, STAIR_COVER_TWEEN, 0)
+        .to(
+          rows,
+          {
+            rotateX: 0,
+            opacity: 1,
+            duration: 0.62,
+            stagger: 0.085,
+            ease: "power3.out",
+          },
+          0.18
+        )
+        .to(
+          chrome,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.42,
+            ease: "power3.out",
+          },
+          0.28
+        );
+    } else if (hasMountedOpenRef.current) {
+      const targetHref = pendingHrefRef.current;
+      pendingHrefRef.current = null;
 
-    return () => ctx.revert();
+      const tl = gsap.timeline({
+        onComplete: () => {
+          gsap.set(root, { display: "none", pointerEvents: "none" });
+          ScrollTrigger.refresh();
+          if (openPaletteAfterCloseRef.current) {
+            openPaletteAfterCloseRef.current = false;
+            openPalette();
+          }
+        },
+      });
+      tlRef.current = tl;
+
+      // Crisp reverse close: keep overlay visible while text & chrome fade out swiftly,
+      // then lift pure black stairs straight back UP (yPercent: -100) right-to-left.
+      tl.set(root, { display: "flex", pointerEvents: "none" })
+        .to(
+          chrome,
+          {
+            opacity: 0,
+            y: -8,
+            duration: 0.16,
+            ease: "power2.in",
+          },
+          0
+        )
+        .to(
+          rows,
+          {
+            opacity: 0,
+            duration: 0.16,
+            ease: "power2.in",
+          },
+          0
+        )
+        .add(() => {
+          if (targetHref) {
+            if (targetHref.startsWith("/")) {
+              if (pathnameRef.current !== targetHref) {
+                navigate(targetHref);
+              }
+              window.scrollTo(0, 0);
+              requestAnimationFrame(() => {
+                smoothScrollTo(0, { immediate: true });
+                ScrollTrigger.refresh();
+              });
+            } else {
+              if (pathnameRef.current !== "/") {
+                navigate("/");
+                window.scrollTo(0, 0);
+              }
+              requestAnimationFrame(() => {
+                smoothScrollTo(targetHref, { immediate: true });
+                ScrollTrigger.refresh();
+              });
+            }
+          }
+          soundEngine.playSweep();
+        }, 0.18)
+        .to(stairs, STAIR_UNVEIL_TWEEN, 0.2);
+    }
   }, [isMenuOpen, navigate, openPalette]);
 
   const handleNavClick = (href) => {
@@ -280,67 +306,106 @@ const NavbarScreen = () => {
           {personalInfo.name}
         </button>
 
-        {/* Larger, Darker Minimalist Close Button (X) */}
+        {/* Crisp Minimalist Close Button (X) */}
         <button
           ref={closeBtnRef}
           type="button"
           onClick={closeMenu}
           aria-label="Close navigation menu"
-          className="group relative w-16 h-16 md:w-20 md:h-20 -mr-2 flex items-center justify-center rounded-full bg-neutral-950/80 hover:bg-neutral-900 transition-colors duration-300 focus:outline-none"
+          className="group relative w-16 h-16 md:w-20 md:h-20 -mr-2 flex items-center justify-center rounded-full bg-transparent focus:outline-none"
           data-cursor-pointer
         >
-          <span className="absolute w-9 md:w-12 h-[2px] md:h-[2.5px] bg-white/35 group-hover:bg-white/85 rotate-45 group-hover:rotate-[135deg] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-          <span className="absolute w-9 md:w-12 h-[2px] md:h-[2.5px] bg-white/35 group-hover:bg-white/85 -rotate-45 group-hover:rotate-45 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+          <span className="absolute w-11 md:w-14 h-[1.5px] bg-white/75 group-hover:bg-white rotate-45 group-hover:rotate-[135deg] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+          <span className="absolute w-11 md:w-14 h-[1.5px] bg-white/75 group-hover:bg-white -rotate-45 group-hover:rotate-45 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
         </button>
       </div>
 
-      {/* Center Menu Rows: 4 Items */}
+      {/* Center Menu Rows: 4 Monumental Fixed-Height Monochrome Strips */}
       <nav
         aria-label="Full screen navigation"
+        style={{ perspective: "1200px" }}
         className="menu-nav relative z-10 flex flex-col justify-center w-full my-auto"
       >
-        {navLinks.map((link) => (
-          <div
-            key={link.label}
-            onMouseEnter={() => soundEngine.playTick()}
-            className="menu-row relative border-t border-white/20 last:border-b overflow-hidden"
-          >
-            <button
-              type="button"
-              onClick={() => handleNavClick(link.href)}
-              className="menu-row-inner w-full py-5 sm:py-6 md:py-7 px-6 md:px-10 flex items-center justify-center relative group text-center focus:outline-none"
-              data-cursor-pointer
+        {navLinks.map((link) => {
+          const items = link.marqueeItems?.length
+            ? link.marqueeItems
+            : [
+                {
+                  text: link.marqueeText,
+                  image: link.previewImage,
+                  cover: false,
+                  pillBg: "#ffffff",
+                  monoClass: "grayscale contrast-[1.22]",
+                },
+                {
+                  text: link.secondaryText,
+                  image: link.previewImage,
+                  cover: false,
+                  pillBg: "#ffffff",
+                  monoClass: "grayscale contrast-[1.22]",
+                },
+              ];
+          const marqueeDuration = Math.max(14, items.length * 4.5);
+
+          return (
+            <div
+              key={link.label}
+              onMouseEnter={() => soundEngine.playTick()}
+              style={{ transformOrigin: "50% 0%" }}
+              className="menu-row group relative border-t border-white/25 last:border-b overflow-hidden will-change-transform"
             >
-              <span className="font-display text-[clamp(2.5rem,7.8vh,6.25rem)] font-bold uppercase leading-[0.88] tracking-tight text-white">
-                {link.label}
-              </span>
-
-              <span className="hidden sm:inline-block absolute left-6 md:left-10 font-mono text-xs text-white/40">
-                {link.badge}
-              </span>
-
-              <div
-                aria-hidden="true"
-                className="menu-marquee-strip absolute inset-0 bg-[#f5f5f5] text-black flex items-center overflow-hidden pointer-events-none"
+              <button
+                type="button"
+                onClick={() => handleNavClick(link.href)}
+                className="menu-row-inner w-full py-2.5 sm:py-3.5 md:py-4 px-6 md:px-10 flex items-center justify-center relative text-center focus:outline-none"
+                data-cursor-pointer
               >
-                <div className="menu-marquee-track items-center">
-                  {[0, 1].map((dup) => (
-                    <div key={dup} className="flex items-center gap-6 pr-6">
-                      <span className="font-display text-[clamp(2.5rem,7.8vh,6.25rem)] font-bold uppercase leading-[0.88] tracking-tight whitespace-nowrap">
-                        {link.marqueeText}
-                      </span>
-                      <MarqueePill link={link} />
-                      <span className="font-display text-[clamp(2.5rem,7.8vh,6.25rem)] font-bold uppercase leading-[0.88] tracking-tight whitespace-nowrap">
-                        {link.secondaryText}
-                      </span>
-                      <MarqueePill link={link} />
-                    </div>
-                  ))}
+                <span className="font-display text-[clamp(3.3rem,11.6vh,7.8rem)] font-bold uppercase leading-[0.84] tracking-tight text-white">
+                  {link.label}
+                </span>
+
+                <span className="hidden sm:inline-block absolute left-6 md:left-10 font-mono text-xs text-white/45">
+                  {link.badge}
+                </span>
+
+                <div
+                  aria-hidden="true"
+                  className="menu-marquee-strip absolute inset-0 bg-[#f5f5f5] text-black flex items-center overflow-hidden pointer-events-none"
+                >
+                  <div
+                    className="menu-marquee-track items-center"
+                    style={{ animationDuration: `${marqueeDuration}s` }}
+                  >
+                    {[0, 1].map((dup) => (
+                      <div
+                        key={dup}
+                        className="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8"
+                      >
+                        {items.map((item, idx) => (
+                          <div
+                            key={`${dup}-${idx}`}
+                            className="flex items-center gap-6 sm:gap-8"
+                          >
+                            <span className="font-display text-[clamp(3.3rem,11.6vh,7.8rem)] font-bold uppercase leading-[0.84] tracking-tight whitespace-nowrap">
+                              {item.text}
+                            </span>
+                            <MarqueePill
+                              image={item.image}
+                              badge={link.badge}
+                              cover={item.cover}
+                              pillBg={item.pillBg}
+                              monoClass={item.monoClass}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </button>
-          </div>
-        ))}
+              </button>
+            </div>
+          );
+        })}
       </nav>
 
       {/* Bottom Metadata & Social Strip */}

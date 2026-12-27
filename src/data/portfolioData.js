@@ -24,6 +24,26 @@ export const portfolioData = {
       secondaryText: "Full Stack & AI",
       badge: "01",
       previewImage: "/images/projects/village-sanctuary.jpg",
+      marqueeItems: [
+        {
+          text: "Village Sanctuary",
+          image: "/images/projects/village-sanctuary.jpg",
+          cover: true,
+          monoClass: "grayscale contrast-[1.22]",
+        },
+        {
+          text: "GraphRAG Movie Engine",
+          image: "/images/projects/movie-engine.jpg",
+          cover: true,
+          monoClass: "grayscale contrast-[1.22]",
+        },
+        {
+          text: "AI-Smart City",
+          image: "/images/projects/ai-smart-city.jpg",
+          cover: true,
+          monoClass: "grayscale contrast-[1.22]",
+        },
+      ],
     },
     {
       label: "Skills",
@@ -32,6 +52,43 @@ export const portfolioData = {
       secondaryText: "Frontend to GenAI",
       badge: "02",
       previewImage: "/images/projects/ochi.png",
+      marqueeItems: [
+        {
+          text: "Frontend",
+          image: "/images/menu/react.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale brightness-0",
+        },
+        {
+          text: "Backend",
+          image: "/images/menu/nodejs.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale contrast-[1.35] brightness-[0.82]",
+        },
+        {
+          text: "DevOps",
+          image: "/images/menu/docker.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale contrast-[1.35] brightness-[0.82]",
+        },
+        {
+          text: "GenAI",
+          image: "/images/menu/gemini.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale brightness-0",
+        },
+        {
+          text: "System Design",
+          image: "/images/menu/system-design.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale contrast-[1.35] brightness-[0.82]",
+        },
+      ],
     },
     {
       label: "About Me",
@@ -48,6 +105,36 @@ export const portfolioData = {
       secondaryText: "Get In Touch",
       badge: "04",
       previewImage: null,
+      marqueeItems: [
+        {
+          text: "Twitter / X",
+          image: "/images/menu/x.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale brightness-0",
+        },
+        {
+          text: "GitHub",
+          image: "/images/menu/github.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale brightness-0",
+        },
+        {
+          text: "Email",
+          image: "/images/menu/gmail.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale brightness-0",
+        },
+        {
+          text: "LinkedIn",
+          image: "/images/menu/linkedin.svg",
+          cover: false,
+          pillBg: "#ffffff",
+          monoClass: "grayscale contrast-[1.35] brightness-[0.78]",
+        },
+      ],
     },
   ],
 

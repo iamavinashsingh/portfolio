@@ -24,15 +24,6 @@ function preloadRouteChunk(pathname) {
   return Promise.resolve();
 }
 
-function hasSeenPreloader() {
-  if (typeof window === "undefined") return true;
-  try {
-    return sessionStorage.getItem("as_preloader_seen") === "1";
-  } catch {
-    return false;
-  }
-}
-
 export function TransitionProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,14 +32,19 @@ export function TransitionProvider({ children }) {
 
   const [isPreloaderDone, setIsPreloaderDone] = useState(() => {
     if (typeof window === "undefined") return true;
-    return prefersReducedMotion() || hasSeenPreloader();
+    return prefersReducedMotion();
+  });
+
+  const [isBrandReady, setIsBrandReady] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return prefersReducedMotion();
   });
 
   const [preloaderRun, setPreloaderRun] = useState(() => {
-    if (typeof window === "undefined" || prefersReducedMotion() || hasSeenPreloader()) {
+    if (typeof window === "undefined" || prefersReducedMotion()) {
       return { runId: 0, durationMs: 0, skipped: true };
     }
-    return { runId: 0, durationMs: 950, skipped: false };
+    return { runId: 0, durationMs: 1900, skipped: false };
   });
 
   const markPreloaderDone = useCallback(() => {
@@ -58,9 +54,14 @@ export function TransitionProvider({ children }) {
     });
   }, []);
 
+  const markBrandReady = useCallback(() => {
+    setIsBrandReady(true);
+  }, []);
+
   const replayPreloader = useCallback(() => {
     if (prefersReducedMotion()) return;
     setIsPreloaderDone(false);
+    setIsBrandReady(false);
     setPreloaderRun((prev) => ({
       runId: prev.runId + 1,
       durationMs: 1900,
@@ -184,7 +185,9 @@ export function TransitionProvider({ children }) {
     <TransitionContext.Provider
       value={{
         isPreloaderDone,
+        isBrandReady,
         markPreloaderDone,
+        markBrandReady,
         preloaderRun,
         replayPreloader,
         navigateWithTransition,

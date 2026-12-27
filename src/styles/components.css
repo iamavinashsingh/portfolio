@@ -95,7 +95,7 @@
 
 .menu-marquee-strip {
   clip-path: inset(50% 0% 50% 0%);
-  transition: clip-path 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .menu-row:hover .menu-marquee-strip,
