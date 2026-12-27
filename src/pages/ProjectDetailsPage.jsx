@@ -166,6 +166,8 @@ const ProjectVisual = ({ project }) => {
       <img
         src={project.image}
         alt={project.title}
+        decoding="async"
+        fetchPriority="high"
         className="w-full h-full object-cover"
         onError={() => setImgFailed(true)}
       />

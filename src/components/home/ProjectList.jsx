@@ -338,6 +338,7 @@ const ProjectList = () => {
                     alt={`${project.title} preview`}
                     className="w-full h-full object-cover grayscale contrast-125"
                     loading="lazy"
+                    decoding="async"
                   />
                 </button>
               )}

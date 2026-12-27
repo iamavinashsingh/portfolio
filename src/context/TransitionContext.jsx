@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "../utils/animations";
+import { isSlowConnection } from "../utils/network";
 import { smoothScrollTo } from "../hooks/useLenis";
 import { soundEngine } from "../utils/sound";
 import {
@@ -44,7 +45,11 @@ export function TransitionProvider({ children }) {
     if (typeof window === "undefined" || prefersReducedMotion()) {
       return { runId: 0, durationMs: 0, skipped: true };
     }
-    return { runId: 0, durationMs: 1900, skipped: false };
+    return {
+      runId: 0,
+      durationMs: isSlowConnection() ? 1100 : 1900,
+      skipped: false,
+    };
   });
 
   const markPreloaderDone = useCallback(() => {
@@ -122,7 +127,14 @@ export function TransitionProvider({ children }) {
       if (isTransitioningRef.current) return;
       isTransitioningRef.current = true;
 
-      const chunkPromise = preloadRouteChunk(nextPath).catch(() => {});
+      const isOffline =
+        typeof navigator !== "undefined" && navigator.onLine === false;
+      const chunkPromise = isOffline
+        ? Promise.resolve()
+        : Promise.race([
+            preloadRouteChunk(nextPath).catch(() => {}),
+            new Promise((resolve) => setTimeout(resolve, 2500)),
+          ]);
       const curtain = curtainRef.current;
       const stairs = curtain.querySelectorAll(".transition-stair");
       const stage = document.querySelector("[data-transition-stage]");

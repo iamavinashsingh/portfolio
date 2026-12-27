@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { portfolioData } from "../../data/portfolioData";
 import { useTransitionContext } from "../../context/hooks";
 import { prefersReducedMotion } from "../../utils/animations";
+import { isSlowConnection } from "../../utils/network";
 
 const { personalInfo } = portfolioData;
 
@@ -55,7 +56,9 @@ const PreloaderStage = ({
         if (document.fonts?.ready) {
           await Promise.race([
             document.fonts.ready,
-            new Promise((resolve) => setTimeout(resolve, 350)),
+            new Promise((resolve) =>
+              setTimeout(resolve, isSlowConnection() ? 220 : 350)
+            ),
           ]);
         }
       } catch {

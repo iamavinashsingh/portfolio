@@ -27,10 +27,11 @@ const MarqueePill = ({
   cover = true,
   pillBg = "#ffffff",
   monoClass = "grayscale contrast-[1.22]",
+  shouldLoad = false,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (!image || imgFailed) {
+  if (!image || imgFailed || !shouldLoad) {
     return (
       <span className="inline-flex items-center justify-center w-[clamp(5.5rem,12vw,9rem)] h-[clamp(2.5rem,8vh,5.4rem)] rounded-full bg-black text-white text-xs font-mono uppercase tracking-widest shrink-0">
         {badge}
@@ -47,6 +48,8 @@ const MarqueePill = ({
         <img
           src={image}
           alt=""
+          loading="lazy"
+          decoding="async"
           className={`w-full h-full object-contain ${monoClass}`}
           onError={() => setImgFailed(true)}
         />
@@ -59,6 +62,8 @@ const MarqueePill = ({
       <img
         src={image}
         alt=""
+        loading="lazy"
+        decoding="async"
         className={`w-full h-full object-cover ${monoClass}`}
         onError={() => setImgFailed(true)}
       />
@@ -76,6 +81,13 @@ const NavbarScreen = () => {
   const { soundEnabled, toggleSound, openPalette } = useAppState();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [menuActivated, setMenuActivated] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(isMenuOpen);
+  if (isMenuOpen !== prevOpen) {
+    setPrevOpen(isMenuOpen);
+    if (isMenuOpen && !menuActivated) setMenuActivated(true);
+  }
 
   const containerRef = useRef(null);
   const closeBtnRef = useRef(null);
@@ -395,6 +407,7 @@ const NavbarScreen = () => {
                               cover={item.cover}
                               pillBg={item.pillBg}
                               monoClass={item.monoClass}
+                              shouldLoad={menuActivated}
                             />
                           </div>
                         ))}

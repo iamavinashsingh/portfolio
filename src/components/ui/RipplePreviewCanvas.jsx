@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { portfolioData } from "../../data/portfolioData";
 import { prefersReducedMotion } from "../../utils/animations";
+import { isSlowConnection, isTouchPointer } from "../../utils/network";
 
 const BASE_W = 640;
 const BASE_H = 400;
@@ -76,12 +77,26 @@ function loadMonochromeImage(url, onReady) {
   };
 }
 
-function preloadProjectMonochromeCache() {
-  if (preloadedAll || typeof window === "undefined") return;
+function preloadFeaturedMonochromeCache() {
+  if (
+    preloadedAll ||
+    typeof window === "undefined" ||
+    isTouchPointer() ||
+    isSlowConnection()
+  ) {
+    return;
+  }
   preloadedAll = true;
-  portfolioData.projects.forEach((p) => {
-    if (p.image) loadMonochromeImage(p.image);
-  });
+  const runPreload = () => {
+    portfolioData.projects.forEach((p) => {
+      if (p.featured && p.image) loadMonochromeImage(p.image);
+    });
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(runPreload, { timeout: 2500 });
+  } else {
+    setTimeout(runPreload, 1200);
+  }
 }
 
 function createPosterFallback(project) {
@@ -139,7 +154,7 @@ const RipplePreviewCanvas = ({ project, velocityRef, isActive }) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    preloadProjectMonochromeCache();
+    preloadFeaturedMonochromeCache();
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(BASE_W * dpr);
@@ -210,12 +225,13 @@ const RipplePreviewCanvas = ({ project, velocityRef, isActive }) => {
       }
     };
 
-    const cancelImageLoad = project.image
-      ? loadMonochromeImage(project.image, (monoSurface) => {
-          source = monoSurface;
-          drawCurrent();
-        })
-      : () => {};
+    const cancelImageLoad =
+      project.image && (isActive || monochromeCache.has(project.image))
+        ? loadMonochromeImage(project.image, (monoSurface) => {
+            source = monoSurface;
+            drawCurrent();
+          })
+        : () => {};
 
     drawCurrent();
     if (isActive && !reduced) {

@@ -6,6 +6,7 @@ import Footer from "../common/Footer";
 import CustomCursor from "../ui/CustomCursor";
 import ScrollProgress from "../ui/ScrollProgress";
 import BlueprintOverlay from "../ui/BlueprintOverlay";
+import OfflineNotice from "../ui/OfflineNotice";
 import useLenis from "../../hooks/useLenis";
 import useTabTitle from "../../hooks/useTabTitle";
 
@@ -36,6 +37,7 @@ const Layout = () => {
       <Footer showIndex={isHome} compact={isCompactFooter} />
 
       <div className="film-grain" aria-hidden="true" />
+      <OfflineNotice />
     </div>
   );
 };

@@ -497,6 +497,7 @@ const CinemaStoryStage = () => {
             width={1280}
             height={720}
             decoding="async"
+            fetchPriority="high"
             className="act-01-bg absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/65" />

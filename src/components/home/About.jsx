@@ -110,6 +110,7 @@ const About = () => {
                 alt={`${personalInfo.name} portrait`}
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 loading="lazy"
+                decoding="async"
                 onError={() => setImgFailed(true)}
               />
             ) : (

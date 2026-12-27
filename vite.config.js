@@ -6,12 +6,26 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
+    target: "es2020",
+    cssCodeSplit: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
-          "vendor-animation": ["gsap"],
-          "vendor-scroll": ["lenis"],
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (
+            id.includes("/react/") ||
+            id.includes("/react-dom/") ||
+            id.includes("/scheduler/") ||
+            id.includes("/react-router")
+          ) {
+            return "vendor-react";
+          }
+          if (id.includes("/gsap/")) {
+            return "vendor-animation";
+          }
+          if (id.includes("/lenis/")) {
+            return "vendor-scroll";
+          }
         },
       },
     },
